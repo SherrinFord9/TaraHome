@@ -16,18 +16,26 @@ asset block in `../configurator/index.html`. It does not rewrite metadata, the
 first-paint fallback, homepage, blog pages, sitemap, or fonts. Retain previous
 hashed assets because cached pages can still reference them.
 
-Serve the repository root with a local HTTP server and run
-`scripts/check-placement.browser.js`, `scripts/check-analytics.browser.js`,
-`scripts/check-configurator-loading.browser.js`, and
-`scripts/check-starter-kit.browser.js` through Playwright MCP on that origin.
-Also run scripts/check-placement-usability.browser.js for the named catalogue,
-attached sensors, mouse/touch rotation handles, keyboard controls, expanded draft
-restoration and complete mocked submission. Tests must block analytics and mock
-form delivery; never send production leads.
+Serve the repository root locally. With Playwright installed, run
+`node planner.browser.mjs http://127.0.0.1:PORT` from this directory. Set
+`PLAYWRIGHT_MODULE` to an absolute Playwright entry file and `CHROME_PATH` to
+the browser executable if needed. Set `SHOTS=1` for screenshots under .build.
+The test blocks non-local requests and all non-GET methods. Only the canonical
+HTTPS production hostname enables analytics and delivery. Preview completion
+does not call a provider, issue a reference or clear the local draft.
 
-Run scripts/check-plan-delivery.browser.js for malformed/HTML acknowledgements,
-provider errors, rate limits, timeout, network failure, broken analytics,
-same-tick duplicate submissions and private downloadable request copies.
+The kit query values are `ai` ($4,999 flat) and `camera` ($9,999 flat).
+Camera coverage is additive. Profile changes recalculate untouched fields only;
+version-two drafts without an edit record infer overrides from the original counts.
+Custom work and professional installation require separate review.
+New recommendations start with three door sensors. Edited device counts
+are compared with the current recommendation, not the total device count.
+The price and review step mark a changed scope with an asterisk; the kit
+base price stays the same. Restoring recommendations on the camera kit
+also restores its two entry zones.
+
+The mocked delivery unit tests cover malformed/HTML acknowledgements,
+provider errors, rate limits, timeout, network failure and private request copies.
 Submission acceptance is not email delivery or a paid order. The Formspree
 workflow recipient and spam inbox must be checked separately in the account.
 The client does not automatically retry an ambiguous response. An unchanged
@@ -68,7 +76,7 @@ until then and are not a server-side backup or cross-browser recovery mechanism.
 - Other placements are included in the inquiry's map for scope review, not priced
   automatically. In particular, compatible add-ons are not represented as included
   inventory or verified compatible products.
-- Recommending a new scope can change quote counts independently of the map. The map
+- Recommending a new scope can change plan counts independently of the map. The map
   and review display both sets of counts so no synchronization is implied.
 - The canvas engine and editor styles load only when the map is opened.
 - No dependency on cron-generated HTML or article styles. Article jobs must not

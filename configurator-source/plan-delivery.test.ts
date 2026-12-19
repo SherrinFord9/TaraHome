@@ -1,8 +1,16 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {deliverPlan, preparePlanRequest, planRequestCopy, PlanDeliveryError} from './app/components/plan-delivery.ts';
+import {deliverPlan, isProduction, preparePlanRequest, planRequestCopy, PlanDeliveryError} from './app/components/plan-delivery.ts';
 
 const request = preparePlanRequest({email: 'delivery-qa@example.com', message: 'Private test plan', _gotcha: ''});
+
+test('only the canonical HTTPS hostname can submit or measure', () => {
+  assert.equal(isProduction({hostname: 'tarahome.ai', protocol: 'https:'}), true);
+  assert.equal(isProduction({hostname: 'tarahome.ai', protocol: 'http:'}), false);
+  for (const hostname of ['localhost', '127.0.0.1', 'preview.tarahome.ai', 'tarahome.ai.example.com']) {
+    assert.equal(isProduction({hostname, protocol: 'https:'}), false);
+  }
+});
 
 test('unchanged retries share a reference; changed requests receive a new reference', () => {
   assert.equal(preparePlanRequest({...request.payload}, request), request);

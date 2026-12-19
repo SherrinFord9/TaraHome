@@ -1,5 +1,9 @@
 export const PLAN_FORM_URL = 'https://formspree.io/f/mqelrgbl';
 
+export function isProduction(site: Pick<Location, 'protocol' | 'hostname'> | undefined = globalThis.location) {
+  return site?.protocol === 'https:' && site.hostname === 'tarahome.ai';
+}
+
 export type DeliveryFailure = 'timeout' | 'network' | 'service' | 'rate_limit' | 'invalid_response';
 
 export class PlanDeliveryError extends Error {
@@ -26,6 +30,7 @@ export function preparePlanRequest(payload: PlanRequest['payload'], previous?: P
 }
 
 export async function deliverPlan(request: PlanRequest, options: {fetchImpl?: typeof fetch; timeoutMs?: number} = {}) {
+  if (!isProduction() && !options.fetchImpl) throw new PlanDeliveryError('service');
   const controller = new AbortController();
   let timedOut = false;
   const timeout = setTimeout(() => {timedOut = true; controller.abort();}, options.timeoutMs ?? 30000);

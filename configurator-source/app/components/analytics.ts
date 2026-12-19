@@ -1,3 +1,5 @@
+import {isProduction} from './plan-delivery';
+
 type AnalyticsProps = Record<string, string | number | boolean | null | undefined>;
 
 type AnalyticsEvent = AnalyticsProps & {
@@ -39,7 +41,7 @@ function saveLocalEvent(event: AnalyticsEvent) {
 }
 
 export function trackEvent(eventName: string, props: AnalyticsProps = {}) {
-  if (typeof window === 'undefined') return;
+  if (!isProduction()) return;
 
   const event: AnalyticsEvent = {
     ...props,
@@ -108,7 +110,7 @@ function handleSubmit(event: SubmitEvent) {
 }
 
 export function initSiteAnalytics() {
-  if (typeof window === 'undefined' || window.__taraAnalyticsReady) {
+  if (!isProduction() || window.__taraAnalyticsReady) {
     return () => {};
   }
 

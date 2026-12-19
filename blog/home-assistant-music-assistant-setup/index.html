@@ -1,14 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3NPM15GXKZ"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-3NPM15GXKZ');
-    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Home Assistant Music Assistant: Setup and First Playback</title>
@@ -26,87 +18,7 @@
     <meta name="twitter:image" content="https://tarahome.ai/assets/generated/blog/home-assistant-music-assistant-setup/cover.png" />
     <link rel="icon" type="image/svg+xml" href="/assets/logo/tara-star.svg" />
     <link rel="preload" as="font" href="/fonts/Avenir_Book.woff2" type="font/woff2" crossorigin />
-    <style>
-      @font-face {
-        font-family: 'Tara Avenir';
-        src: url('/fonts/Avenir_Book.woff2') format('woff2'), url('/fonts/Avenir_Book.ttf') format('truetype');
-        font-display: optional;
-        font-style: normal;
-        font-weight: 400;
-      }
 
-      :root { color-scheme: light; --ink: #062820; --muted: #4d6258; --paper: #f5eddb; --line: #d7cfb9; --accent: #41a867; --surface: #fffaf0; }
-      * { box-sizing: border-box; }
-      body { background: radial-gradient(circle at 78% 8%, rgba(65, 168, 103, 0.16), transparent 28rem), linear-gradient(180deg, #f8f0de, var(--paper)); color: var(--ink); font-family: 'Tara Avenir', 'Avenir Next', ui-sans-serif, system-ui, sans-serif; font-weight: 400; line-height: 1.5; margin: 0; }
-      a { color: inherit; text-decoration-color: rgba(65, 168, 103, 0.42); text-underline-offset: 0.2em; }
-      nav, main, footer { margin: 0 auto; max-width: 1280px; padding-left: 32px; padding-right: 32px; }
-      nav { align-items: center; border-bottom: 1px solid var(--line); display: flex; gap: 18px; justify-content: space-between; min-height: 76px; }
-      nav div { display: flex; flex-wrap: wrap; gap: 16px; justify-content: flex-end; }
-      nav strong { font-size: 1.15rem; font-weight: 600; }
-      main { padding-bottom: 56px; padding-top: clamp(32px, 4.8vw, 56px); }
-      .hero { align-items: center; display: grid; gap: clamp(28px, 4.5vw, 64px); grid-template-columns: minmax(0, 0.58fr) minmax(320px, 0.42fr); min-height: clamp(300px, 42vh, 420px); padding-bottom: clamp(28px, 4vw, 44px); }
-      .kicker { color: var(--accent); font-size: 0.88rem; font-weight: 600; letter-spacing: 0.02em; margin: 0 0 14px; text-transform: uppercase; }
-      h1, h2, h3 { font-weight: 400; }
-      h1 { font-size: clamp(2.8rem, 4.2vw, 4.55rem); letter-spacing: 0; line-height: 1.02; margin: 0; max-width: 16ch; text-wrap: balance; }
-      h2 { font-size: clamp(1.8rem, 2.8vw, 3rem); line-height: 1; margin: 0 0 16px; text-wrap: balance; }
-      h3 { font-size: 1.35rem; line-height: 1.08; margin: 0 0 8px; }
-      p { color: var(--muted); font-size: 1.08rem; font-weight: 400; margin: 0; max-width: 66ch; }
-      .lede { color: var(--ink); font-size: clamp(1rem, 1.12vw, 1.16rem); font-weight: 400; line-height: 1.38; margin-top: 18px; max-width: 760px; text-wrap: balance; }
-      section.block { border-top: 1px solid var(--line); padding: clamp(30px, 4vw, 48px) 0; }
-      .links { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .links a { align-items: center; background: rgba(255, 250, 240, 0.48); border: 1px solid rgba(65, 168, 103, 0.32); border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42); display: inline-flex; font-size: 1rem; font-weight: 600; justify-content: center; line-height: 1.12; min-height: 64px; padding: 12px 14px; text-align: center; text-decoration: none; width: 100%; }
-      .links a:hover { background: rgba(65, 168, 103, 0.13); border-color: rgba(65, 168, 103, 0.52); }
-      .cta { align-items: center; background: var(--accent); border: 1px solid rgba(65, 168, 103, 0.32); border-radius: 999px; color: #061f18; display: inline-flex; font-weight: 600; margin-top: 24px; min-height: 44px; padding: 0 16px; text-decoration: none; }
-      .article { max-width: 1160px; padding-top: clamp(28px, 3vw, 42px); }
-      .article > article, .article-hero, .article-hero > *, .article-cover, .article-body { min-width: 0; }
-      .article .hero { min-height: 0; padding-bottom: clamp(22px, 3vw, 34px); }
-      .article-hero { align-items: end; grid-template-columns: minmax(0, 0.62fr) minmax(300px, 0.38fr); }
-      .article h1 { font-size: clamp(2rem, 2.7vw, 3.2rem); line-height: 1.04; max-width: 1100px; }
-      .article-meta { color: var(--accent); display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.86rem; font-weight: 600; margin: 0 0 14px; text-transform: uppercase; }
-      .article-cover { aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 26px; margin: 0; overflow: hidden; }
-      .article-cover img { display: block; height: 100%; object-fit: cover; width: 100%; }
-      .article-body { border-top: 1px solid var(--line); max-width: 780px; padding-top: clamp(22px, 3vw, 36px); }
-      .article-body h2 { font-size: clamp(1.55rem, 2.1vw, 2.25rem); line-height: 1.08; margin: 44px 0 14px; max-width: 760px; text-wrap: balance; }
-      .article-body h2:first-of-type { margin-top: 0; }
-      .article-body h3 { font-size: clamp(1.2rem, 1.45vw, 1.5rem); line-height: 1.12; margin: 30px 0 10px; max-width: 760px; text-wrap: balance; }
-      .article-body p, .article-body li { color: var(--ink); font-size: clamp(1rem, 1.05vw, 1.1rem); font-weight: 400; line-height: 1.66; }
-      .article-body p { margin: 0 0 18px; max-width: 760px; }
-      .article-body ul, .article-body ol { margin: 0 0 22px; max-width: 760px; padding-left: 1.35rem; }
-      .article-body li { margin: 0 0 10px; }
-      .article-body strong { font-weight: 600; }
-      .article-body .callout { background: rgba(65, 168, 103, 0.08); border: 1px solid rgba(65, 168, 103, 0.25); border-radius: 20px; margin: 24px 0; max-width: 780px; padding: 18px 20px; }
-      .article-body .callout p:last-child { margin-bottom: 0; }
-      .article-body .tldr { background: rgba(255, 250, 240, 0.74); border: 1px solid rgba(65, 168, 103, 0.28); border-left: 5px solid var(--accent); border-radius: 18px; margin: 0 0 34px; max-width: 820px; overflow-wrap: break-word; padding: 20px 22px 18px; }
-      .article-body .tldr-label { color: var(--accent); font-size: 0.82rem; font-weight: 600; letter-spacing: 0.08em; line-height: 1; margin: 0 0 12px; text-transform: uppercase; }
-      .article-body .tldr ul { display: grid; gap: 10px; margin: 0; max-width: none; padding-left: 1.18rem; }
-      .article-body .tldr li { font-size: clamp(0.98rem, 1.02vw, 1.06rem); font-weight: 400; line-height: 1.45; margin: 0; }
-      .article-body .comparison-table { border: 1px solid var(--line); border-radius: 18px; margin: 24px 0 28px; max-width: 920px; overflow-x: auto; }
-      .article-body table { border-collapse: collapse; min-width: 760px; width: 100%; }
-      .article-body th, .article-body td { border-bottom: 1px solid var(--line); color: var(--ink); font-size: 0.98rem; line-height: 1.42; padding: 14px 16px; text-align: left; vertical-align: top; }
-      .article-body th { background: rgba(65, 168, 103, 0.1); font-weight: 600; }
-      .article-body tr:last-child td { border-bottom: 0; }
-      .article-cta { margin-top: clamp(34px, 5vw, 64px); }
-      .source-list h2 { max-width: 18ch; }
-      .source-grid { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 26px; }
-      .source-grid > div { border-top: 1px solid var(--line); padding-top: 18px; }
-      .source-grid ul { display: grid; gap: 10px; list-style: none; margin: 14px 0 0; padding: 0; }
-      .source-grid li { color: var(--muted); font-size: 1.02rem; font-weight: 400; line-height: 1.25; }
-      footer { color: var(--muted); display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; padding-bottom: 34px; padding-top: 24px; }
-      @media (max-width: 1080px) { .links { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-      @media (max-width: 820px) { nav, main, footer { padding-left: 22px; padding-right: 22px; } .hero, .article-hero, .source-grid { grid-template-columns: 1fr; } .hero { min-height: 0; } .links { grid-template-columns: repeat(2, minmax(0, 1fr)); } main { padding-top: 44px; } nav { align-items: flex-start; flex-direction: column; padding-bottom: 18px; padding-top: 18px; } h1 { font-size: clamp(2.6rem, 13vw, 4.1rem); } }
-      @media (max-width: 520px) { nav div { gap: 10px; } nav a { font-size: 0.94rem; } .links { grid-template-columns: 1fr; } .links a { min-height: 56px; } .article h1 { font-size: clamp(1.95rem, 9vw, 2.35rem); max-width: 100%; overflow-wrap: break-word; text-wrap: wrap; } .article .lede { max-width: 100%; text-wrap: wrap; } .article-cover, .article-body, .article-body .tldr, .article-body h2, .article-body h3, .article-body p, .article-body ul, .article-body ol { max-width: 100%; width: 100%; } .article-body .tldr { padding: 18px 16px 16px; } .article-body .tldr li { font-size: 0.98rem; overflow-wrap: break-word; } }
-
-      /* tara-blog-layout-v2:start */ main:not(.article) > .hero{margin-left:auto;margin-right:auto;max-width:1120px;width:100%;}.blog-list{gap:clamp(22px,2.2vw,32px);grid-template-columns:repeat(2,minmax(0,1fr));margin-left:auto;margin-right:auto;max-width:1120px;width:100%;}.blog-card{align-content:stretch;gap:0;grid-template-rows:auto 1fr auto;min-height:430px;}.blog-card > span{padding-bottom:24px;padding-top:28px;}.blog-card > p{padding-bottom:28px;padding-top:0;}.blog-card h2{font-size:clamp(1.55rem,2.1vw,2rem);line-height:1.12;margin-bottom:16px;text-wrap:pretty;}.blog-card p{font-size:1.04rem;line-height:1.55;}.article{max-width:1180px;}.article-hero{gap:clamp(36px,4.5vw,64px);margin-left:auto;margin-right:auto;max-width:1120px;width:100%;}.article-body{margin-left:auto;margin-right:auto;max-width:780px;padding-top:clamp(34px,4vw,50px);width:100%;}.article-body h2{line-height:1.14;margin-bottom:18px;margin-top:clamp(48px,5vw,62px);}.article-body h3{line-height:1.2;margin-bottom:14px;margin-top:38px;}.article-body p,.article-body li{font-size:clamp(1.06rem,1.12vw,1.16rem);line-height:1.75;}.article-body p{margin-bottom:24px;}.article-body li{margin-bottom:12px;}.article-body ul,.article-body ol{margin-bottom:28px;}.article-body .callout{margin-bottom:32px;margin-top:32px;padding:22px 24px;}.article-body .tldr{margin-bottom:44px;padding:24px 26px 22px;}.article-body .tldr li{font-size:1.04rem;line-height:1.58;}.article-cta,.source-list,.related{margin-left:auto;margin-right:auto;max-width:960px;width:100%;}.source-grid{gap:clamp(22px,3vw,36px);}@media (min-width:900px){.article-body .comparison-table{margin-left:50%;max-width:none;transform:translateX(-50%);width:min(920px,calc(100vw - 64px));}}@media (max-width:820px){main:not(.article) > .hero{max-width:38rem;}.blog-list{gap:22px;grid-template-columns:1fr;max-width:38rem;}.blog-card{min-height:0;}.article-hero{gap:28px;max-width:46rem;}.article-body p,.article-body li{font-size:1.06rem;line-height:1.7;}.article-cta,.source-list,.related{max-width:46rem;}}@media (max-width:520px){.blog-card > span{padding-bottom:20px;padding-top:22px;}.blog-card > p{padding-bottom:22px;}.blog-card h2{font-size:1.36rem;line-height:1.16;}.article-body{max-width:calc(100vw - 44px);padding-top:30px;}.article-body h2{margin-top:44px;}.article-body .tldr{margin-bottom:36px;padding:20px 18px 18px;}}/* tara-blog-layout-v2:end */.article-byline { font-size: 1rem; margin: 18px 0 0; }
-      .article-body .research-method { color: var(--muted); font-size: 0.98rem; }
-      .article-body code { overflow-wrap: anywhere; font-size: 0.92em; }
-      .configuration { border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin: 24px 0; min-width: 0; }
-      .configuration summary { cursor: pointer; font-weight: 600; }
-      .configuration pre { overflow-x: auto; max-width: 100%; font-size: 0.91rem; line-height: 1.55; padding: 14px; background: var(--surface); }
-      .configuration pre code { overflow-wrap: normal; }
-      .article-body .table-hint { font-size: 0.94rem; color: var(--muted); margin-bottom: 8px; }
-      .comparison-table:focus-visible, .configuration pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-      /* tara-blog-typography-v3:start */ body{font-weight:400;}h1,h2,h3{font-weight:400;}p,.lede{font-weight:400;}.blog-card h2,.blog-card p{font-weight:400;}.article-body p,.article-body li{font-weight:400;}.article-body .inline-figure figcaption,.source-grid li,.legal p,.legal li{font-weight:400;}.kicker,nav strong,.list li,.steps li::before,.faq summary,.links a,.cta,.article-meta,.article-body th,.article-body strong{font-weight:600;}/* tara-blog-typography-v3:end */
-    </style>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -213,33 +125,56 @@
   ]
 }
 </script>
-</head>
-<body>
-<nav>
-      <a href="/"><strong>Tara</strong></a>
-      <div><a href="/">Home</a><a href="/configurator/">Configurator</a><a href="/blog/">Library</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
-    </nav>
-<main class="article"><article>
-<header class="hero article-hero"><div><p class="article-meta"><span>Home music</span><span><time datetime="2026-10-27">October 27, 2026</time></span><span>9 min read</span></p><h1>Home Assistant Music Assistant: Setup and First Playback</h1><p class="lede">Connect your music library and an existing speaker, then give your household a simple radio routine with a clear stop control.</p><p class="article-byline"><a href="/#about">By Tara Home</a></p></div><figure class="article-cover"><img src="/assets/generated/blog/home-assistant-music-assistant-setup/cover-1200.webp" srcset="/assets/generated/blog/home-assistant-music-assistant-setup/cover-480.webp 480w, /assets/generated/blog/home-assistant-music-assistant-setup/cover-1200.webp 1200w" sizes="(max-width: 720px) 100vw, 1120px" width="1536" height="1024" decoding="async" alt="Illustrative home music library with records on an oak shelf and a forest-green listening chair" loading="eager" /></figure></header>
-<div class="article-body">
-<aside class="tldr" aria-label="TLDR summary"><p class="tldr-label">TLDR</p><ul>
+    <link rel="stylesheet" href="/assets/tara-shell.css">
+    <link rel="stylesheet" href="/assets/library-design.css">
+    <script defer src="/assets/tara-shell.js"></script>
+    <script defer src="/assets/library-browse.js"></script>
+  </head>
+  <body>
+    <div data-tara-header><!--th-start--><header class="th-head"><div class="th-bar"><a href="/" class="th-brand" aria-label="Tara Home"><span class="th-mark" aria-hidden="true"></span>Tara Home</a>
+    <nav aria-label="Main" id="th-links"><a href="/#how-it-works">How it works</a><a href="/#compare">Compare</a><a href="/#pricing">Kits & pricing</a><a href="/guides/">Buying guides</a><a href="/blog/">Library</a><a href="/setup/">Support</a></nav>
+    <a class="th-start" href="/configurator/">Plan my home <span aria-hidden="true">↗</span></a>
+    <button type="button" class="th-open" aria-expanded="false" aria-controls="th-links" aria-label="Open navigation"><span></span><span></span></button>
+  </div></header><!--th-end--></div>
+    <main class="library article" id="main">
+      <article>
+        <div class="lib-crumb"><a class="lib-link" href="/blog/">Library <span aria-hidden="true">&rarr;</span></a><span aria-hidden="true">/</span><a href="/blog/?topic=setup">Home Assistant setup</a></div>
+        <header class="article-hero">
+          <div><p class="kicker">Home music</p><h1>Home Assistant Music Assistant: Setup and First Playback</h1><p class="lede">Connect your music library and an existing speaker, then give your household a simple radio routine with a clear stop control.</p>
+            <p class="article-meta"><span class="article-byline">By Tara Home</span><time datetime="2026-10-27">October 27, 2026</time><span>9 min read</span></p></div>
+          <aside class="tldr" aria-label="At a glance"><p class="tldr-label">At a glance</p><ul>
 <li><strong>Install the server first:</strong> on Home Assistant OS, use the Music Assistant app. Then add the built-in Music Assistant integration to bring its players into Home Assistant. HACS is not required.</li>
 <li><strong>Prove one room works:</strong> add one music source and the appropriate player provider, lower the volume, and play a station inside Music Assistant before building a routine.</li>
 <li><strong>Choose the Music Assistant player:</strong> use the player listed under that integration for your music script. Another control with the same room name may belong to a different integration.</li>
 <li><strong>Keep the limits clear:</strong> the server is local, but online radio and streaming services need internet access. Mixing speakers in a group does not automatically give synchronized sound.</li>
 </ul></aside>
-<h2>Start with the server, then connect Home Assistant</h2>
+        </header>
+        <div class="lib-reading">
+          <nav class="lib-toc" aria-label="Article sections"><details open><summary>In this article</summary><div><a href="#section-1">Start with the server, then connect Home Assistant</a>
+            <a href="#section-2">1. Check the host and local network</a>
+            <a href="#section-3">2. Install and open Music Assistant</a>
+            <a href="#section-4">3. Add one source and one player</a>
+            <a href="#section-5">4. Bring the working player into Home Assistant</a>
+            <a href="#section-6">5. Worked example: a kitchen radio button</a>
+            <a href="#section-7">Find the failing stage before changing the setup</a>
+            <a href="#section-8">Expand to more rooms only after one works</a>
+            <a href="#section-9">Common questions</a>
+            <a href="#library-sources">Sources</a>
+            <a href="#library-next">Further reading</a></div></details></nav>
+          <div class="article-body">
+
+<h2 id="section-1">Start with the server, then connect Home Assistant</h2>
 <p>For a <strong>Home Assistant Music Assistant setup</strong>, get music playing in Music Assistant first, then add its Home Assistant integration. Music Assistant is a separate music server: it combines your sources, manages the queue (the waiting list of songs), and sends audio to supported players. Home Assistant can then provide buttons and routines for those players.</p>
 <p>Choose this route when you want one library for several sources or want household routines to start music. If your existing speaker controls already do everything you need, there is no need to add another server. This guide assumes you already have Home Assistant and a speaker supported by a Music Assistant player provider; it is not a speaker buying guide.</p>
 <p>The <a href="https://www.music-assistant.io/integration/">official Home Assistant integration</a> is built in. You do not need a custom dashboard or HACS to establish playback. The similarly named Home Assistant plugin inside Music Assistant serves the reverse connection and is optional for the basic setup below. Our <a href="/blog/home-assistant-hacs-vs-apps/">HACS versus apps guide</a> explains where these different kinds of components belong.</p>
 <p class="research-method">Research basis: Home Assistant and Music Assistant documentation checked October 27, 2026. This is a documentation-based walkthrough, not a tested Tara speaker installation. Menu names and available features can differ with installed versions. The cover is an illustrative music-library scene.</p>
 
-<h2>1. Check the host and local network</h2>
+<h2 id="section-2">1. Check the host and local network</h2>
 <p>Music Assistant needs an always-on, supported 64-bit host and at least 2 GB of RAM; its project recommends 4 GB or more when other software shares the machine. Check the current <a href="https://www.music-assistant.io/installation/">CPU and installation requirements</a> before installing. These minimums are not a promise about large libraries, audio processing or the number of rooms you can run.</p>
 <p>The supported arrangement puts Home Assistant, Music Assistant and the players on the <strong>same local network segment</strong>: devices can discover and communicate with each other directly. Ethernet for the server and Wi-Fi for a speaker can still be the same segment. Guest Wi-Fi and separate virtual networks, or VLANs, may prevent that.</p>
 <p><a href="https://www.music-assistant.io/faq/networking/">Music Assistant's networking guide</a> explains discovery announcements and client isolation. Forwarding discovery announcements alone does not establish a supported audio path. Devices sharing this segment are not isolated from one another; choose the arrangement deliberately. Do not disable your internet firewall or move security devices to troubleshoot music.</p>
 
-<h2>2. Install and open Music Assistant</h2>
+<h2 id="section-3">2. Install and open Music Assistant</h2>
 <ol>
 <li><strong>With Home Assistant OS:</strong> follow the <a href="https://www.music-assistant.io/get-started/">app setup steps</a>: open <strong>Settings → Apps → App store</strong>, find Music Assistant, install the stable release and start it. Open its web interface. Older Home Assistant versions call apps “add-ons.”</li>
 <li><strong>With Home Assistant Container:</strong> run the separate Music Assistant Docker server using the project's <a href="https://www.music-assistant.io/installation/#docker-image">current installation instructions</a>. Keep its <code>/data</code> directory persistent. The documented host-network setup gives the container direct access to the host's network; it does not bridge separate household networks.</li>
@@ -247,7 +182,7 @@
 </ol>
 <p><strong>Checkpoint:</strong> Music Assistant's own interface opens and its settings are accessible. An empty library at this stage is normal. Keep the service on your private network; this walkthrough needs no router port forwarding.</p>
 
-<h2>3. Add one source and one player</h2>
+<h2 id="section-4">3. Add one source and one player</h2>
 <p>A <strong>music source</strong> supplies the songs or stations. A <strong>player provider</strong> is the connector that lets Music Assistant talk to a family of speakers. Adding one does not replace the other.</p>
 <ol>
 <li>In Music Assistant, open <strong>Settings → Music Sources</strong> and add <strong>Radio Browser</strong> for a simple internet-radio check. It needs no subscription or account. Open <strong>Browse → Radio Browser</strong>, find a familiar station and add it to your library. Stations are not automatically added to the Radio view just by installing the source. Follow the <a href="https://www.music-assistant.io/music-providers/radio-browser/">Radio Browser instructions</a> if labels differ.</li>
@@ -258,7 +193,7 @@
 <p>For your own collection, add <a href="https://www.music-assistant.io/music-providers/local-files/">Local Files</a> and select storage the Music Assistant server can actually read. A folder visible on your laptop, or in Home Assistant's media browser, is not automatically visible inside the Music Assistant container. Start with a small folder of files you have permission to play.</p>
 <p><strong>Spotify is optional and requires Spotify Premium.</strong> A free account will not work. Its current provider offers different playback engines with different account and authentication limits; read the <a href="https://www.music-assistant.io/music-providers/spotify/">Spotify provider's setup and cautions</a> before choosing one. Music Assistant does not replace the streaming service's subscription or internet connection.</p>
 
-<h2>4. Bring the working player into Home Assistant</h2>
+<h2 id="section-5">4. Bring the working player into Home Assistant</h2>
 <ol>
 <li>In Home Assistant, go to <strong>Settings → Devices &amp; services</strong>. Configure the discovered Music Assistant server, or select <strong>Add integration → Music Assistant</strong>.</li>
 <li>If prompted for an address, use the Music Assistant server's local URL, normally <code>http://SERVER-IP:8095</code>, replacing <code>SERVER-IP</code> with its real LAN address. This is the music server's address, not Home Assistant's usual port 8123. When a Music Assistant login is requested, its documentation requires an administrator account for the integration.</li>
@@ -268,7 +203,7 @@
 <p>If two controls have similar room names, inspect their integration before changing anything. Use the Music Assistant entity for this music routine. Keep an existing Cast or manufacturer integration if other household features use it; deleting it is not a necessary cleanup step.</p>
 <p>Only if a speaker has no native Music Assistant provider should you investigate the <a href="https://www.music-assistant.io/player-support/home-assistant/">Home Assistant Media Players fallback</a>. That reverse route needs the Home Assistant plugin inside Music Assistant and a compatible playback entity. It is not an automatic way to make every Home Assistant device a synchronized music player.</p>
 
-<h2>5. Worked example: a kitchen radio button</h2>
+<h2 id="section-6">5. Worked example: a kitchen radio button</h2>
 <p>This example connects the successful checks above into a small, manually started routine. The household wants a familiar station in the kitchen, with no scheduled surprise and no change to other rooms. It is a configuration example, not a measured installation.</p>
 <ol>
 <li>In <strong>Settings → Automations &amp; scenes → Scripts</strong>, create a script named <strong>Kitchen radio</strong>. A script is a saved sequence you run when you choose.</li>
@@ -282,7 +217,7 @@
 <div class="callout"><p><strong>Expected result:</strong> one deliberate run starts the chosen station in one room, and the player control stops it. If a group is active, stop and turn off that group first, then select the individual player. Do not delete group members during playback.</p></div>
 <p>Once this works, add the script as a dashboard control and keep the player's stop control nearby. If you later add a schedule, decide whether it may interrupt existing music. Our <a href="/blog/home-assistant-scenes-vs-scripts/">scenes versus scripts guide</a> explains how a button and an automation can share the same routine.</p>
 
-<h2>Find the failing stage before changing the setup</h2>
+<h2 id="section-7">Find the failing stage before changing the setup</h2>
 <p>Keep the same source and player while checking a failure, then change one of them at a time. This follows the project's <a href="https://www.music-assistant.io/faq/troubleshooting/">troubleshooting approach</a>. The table gives checks to narrow the problem, not diagnoses based on one symptom.</p>
 <p class="table-hint">On a small screen, swipe the table sideways.</p>
 <div class="comparison-table" role="region" aria-label="Music Assistant troubleshooting checks" tabindex="0"><table><thead><tr><th>What you see</th><th>First reversible check</th><th>What the result tells you</th></tr></thead><tbody>
@@ -296,11 +231,11 @@
 <p>For silent network players, check the server's reported LAN address and stream access in the installation documentation. The web interface normally uses TCP 8095; the audio stream starts at TCP 8097 and may use a later port if occupied. Other player protocols have their own requirements. Opening one port or adding a discovery reflector is not a complete remedy.</p>
 <p>If a guest network is suspected, a reversible test is to put one non-critical speaker on the same trusted segment as the server, with household permission, and repeat low-volume playback. Record its previous network so you can restore it. Do not factory-reset the speaker or weaken isolation for the whole home.</p>
 
-<h2>Expand to more rooms only after one works</h2>
+<h2 id="section-8">Expand to more rooms only after one works</h2>
 <p>Use a documented native or sync group when the speakers support it. <strong>Universal Groups can play the same audio without keeping it in sync</strong>, so they are unsuitable when you can hear both rooms together. Newer Sendspin bridging can link some different player types, but support depends on the device and provider; Cast bridging is documented as experimental and disabled by default. Check the current <a href="https://www.music-assistant.io/faq/groups/">grouping documentation</a> for your exact setup.</p>
 <p>Test two rooms at ordinary listening volume before adding more. Listen from the doorway and verify stop behavior as well as playback. This guide makes no promise about delay, sound quality or whole-home synchronization on hardware we have not tested.</p>
 
-<h2>Common questions</h2>
+<h2 id="section-9">Common questions</h2>
 <h3>Does a local Music Assistant server make all music offline?</h3>
 <p>No. Online stations and streaming accounts still depend on their services. Local files remove that particular music-source dependency, but the server, storage, player and their network must remain available. Check the player's own requirements too.</p>
 <h3>Do I need HACS or a custom music card?</h3>
@@ -308,7 +243,8 @@
 <h3>Will this automatically restore music after a spoken announcement?</h3>
 <p>Do not assume it will. Announcement playback, interruption and recovery need their own supported path and test. Follow our <a href="/blog/home-assistant-tts-announcements/">Home Assistant TTS announcement guide</a> before adding spoken messages to a room used for music.</p>
 </div>
-<section class="block source-list"><p class="kicker">Sources</p><h2>Documentation and further reading</h2><div class="source-grid"><div><h3>Installation and playback</h3><ul>
+        </div>
+        <section class="block source-list" id="library-sources"><p class="kicker">Sources</p><h2>Documentation and further reading</h2><div class="source-grid"><div><h3>Installation and playback</h3><ul>
 <li><a href="https://www.music-assistant.io/installation/">Music Assistant server requirements and installation</a></li>
 <li><a href="https://www.music-assistant.io/first-run/">First-run authentication</a></li>
 <li><a href="https://www.music-assistant.io/integration/">Home Assistant connection overview</a></li>
@@ -322,9 +258,19 @@
 <li><a href="https://www.music-assistant.io/faq/troubleshooting/">Source and player troubleshooting</a></li>
 <li><a href="https://www.music-assistant.io/player-support/home-assistant/">Home Assistant Media Players fallback</a></li>
 </ul></div></div></section>
-<section class="block article-cta"><p class="kicker">Tara Home</p><h2>Make everyday routines easier to use</h2><p>For a coordinated household setup, explore Tara's <a href="/home-automation-kit/">home automation kit for local routines</a>. Start with the rooms and controls your household needs.</p><a class="cta" href="/configurator/">Plan your home setup</a></section>
-
-</article></main>
-<footer><span>&copy; 2026 Tara Home</span><span>Local-first smart home systems, configured for real households.</span></footer>
-</body>
+        <section class="lib-related"><h2 id="library-next">Further reading</h2><div><a class="lib-link" href="/blog/home-assistant-entity-names-vs-ids/">Home Assistant Entity Names vs IDs: Rename Safely <span aria-hidden="true">&rarr;</span></a>
+          <a class="lib-link" href="/blog/home-assistant-carplay/">Home Assistant CarPlay: Setup, Buttons, and Confirmations <span aria-hidden="true">&rarr;</span></a>
+          <a class="lib-link" href="/guides/home-assistant-vs-preconfigured-smart-home-kit/">Home Assistant vs a Preconfigured Smart Home Kit <span aria-hidden="true">&rarr;</span></a></div></section>
+        <section class="block article-cta"><h2>Make everyday routines easier to use</h2><p>For a coordinated household setup, explore Tara's <a href="/home-automation-kit/">home automation kit for local routines</a>. Start with the rooms and controls your household needs.</p><a class="cta" href="/configurator/?kit=ai">Plan an AI Kit</a> <a class="lib-link" href="/#pricing">Compare kits <span aria-hidden="true">→</span></a></section>
+      </article>
+    </main>
+    <div data-tara-footer><!--th-start--><footer class="th-foot">
+    <div class="th-foot-inner">
+      <div><a href="/" class="th-brand" aria-label="Tara Home"><span class="th-mark" aria-hidden="true"></span>Tara Home</a><p>Local smart home kits.<br>Planned in Spokane, Washington.</p><a href="mailto:hello@tarahome.ai">hello@tarahome.ai</a></div>
+      <div><strong>Plan</strong><a href="/#pricing">Kits & pricing</a><a href="/configurator/">Home planner</a><a href="/smart-home-kit/">What’s included</a><a href="/smart-home/">Room by room</a><a href="/spokane-smart-home/">Spokane</a><a href="/no-subscription-smart-home/">Local routines</a></div>
+      <div><strong>Explore</strong><a href="/#how-it-works">How it works</a><a href="/#tour">App tour</a><a href="/#compatibility">Device compatibility</a><a href="/#future">Future robotics</a><a href="/blog/">Library</a><a href="/guides/">Buyer guides</a><a href="/tara-assistant/">Tara Assistant</a><a href="/camera-kit/">Camera coverage</a></div>
+      <div><strong>Support</strong><a href="/setup/">Setup center</a><a href="/setup/voice/">Voice setup</a><a href="/#faq">FAQs</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
+    </div><div class="th-base">© 2026 Tara Home<a href="#top" data-up>Back to top ↑</a></div>
+  </footer><!--th-end--></div>
+  </body>
 </html>

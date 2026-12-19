@@ -15,10 +15,11 @@ import {
   snapOpening, type PlacementItem, type PlacementPlan, type PlacementKind,
 } from './placement-plan';
 import '../../styles/placement-planner.css';
+import {kits} from './home-plan';
 
 type Props = {
   value: PlacementPlan; onChange: (plan: PlacementPlan) => void; levels: number;
-  cameraZones: number; presenceZones: number;
+  cameraZones: number; presenceZones: number; countsChanged: boolean;
   saveState: 'idle' | 'saving' | 'saved';
   onApplyCounts: (cameras: number, presence: number) => void; onClose: () => void;
 };
@@ -50,7 +51,10 @@ function NumberField({label, value, min, max, step = 0.5, onChange}: {
     onChange={e => setText(e.target.value)} onBlur={commit} onKeyDown={e => {if (e.key === 'Enter') {e.preventDefault(); commit();}}} /></label>;
 }
 
-export default function PlacementPlanner({value, onChange, levels, cameraZones, presenceZones, saveState, onApplyCounts, onClose}: Props) {
+// Map items also need unique local IDs in HTTP previews without randomUUID.
+const placementId = () => crypto.randomUUID?.() ?? Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+
+export default function PlacementPlanner({value, onChange, levels, cameraZones, presenceZones, countsChanged, saveState, onApplyCounts, onClose}: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const stage = useRef<Konva.Stage>(null);
   const surface = useRef<HTMLDivElement>(null);
@@ -181,7 +185,7 @@ export default function PlacementPlanner({value, onChange, levels, cameraZones, 
       select(value.items.find(i => i.attachedTo === opening.id && i.kind === kind)!.id); return;
     }
     const added = constrainItem({
-      id: crypto.randomUUID(), kind, name: itemDetails(kind).label + ' ' + index, floor,
+      id: placementId(), kind, name: itemDetails(kind).label + ' ' + index, floor,
       x: position?.x ?? value.width / 2 + deviceIndex % 3 * 4 - 4,
       y: position?.y ?? value.depth / 2 + Math.floor(deviceIndex / 3) % 3 * 4 - 4,
       width: 12, depth: 10, rotation: 0, range: kind === 'camera' ? 25 : 12, fov: kind === 'camera' ? 90 : 120,
@@ -196,7 +200,7 @@ export default function PlacementPlanner({value, onChange, levels, cameraZones, 
   }
   function duplicate() {
     if (!item || !allowed(item.kind)) return;
-    add(item.kind, {...item, id: crypto.randomUUID(), attachedTo: undefined, name: (item.name + ' copy').slice(0, 48), x: item.x + 3, y: item.y + 3});
+    add(item.kind, {...item, id: placementId(), attachedTo: undefined, name: (item.name + ' copy').slice(0, 48), x: item.x + 3, y: item.y + 3});
   }
   function remove() {
     if (!item) return;
@@ -276,7 +280,10 @@ export default function PlacementPlanner({value, onChange, levels, cameraZones, 
     const link = document.createElement('a'); link.download = 'tara-placement-floor-' + floor + '.png'; link.href = canvas.toDataURL('image/png'); link.click();
   }
   const imageFit = background ? Math.min(value.width / background.width, value.depth / background.height) : 1;
-  const mismatch = counts.cameras !== cameraZones || counts.presence !== presenceZones;
+  const mismatch = (counts.cameras > 0 && counts.cameras !== cameraZones) ||
+    (counts.presence > 0 && counts.presence !== presenceZones);
+  const switchesKit = counts.cameras > 0 && !cameraZones;
+  const kit = cameraZones ? kits.camera : kits.ai;
   const SelectedIcon = item ? icons[item.kind] : MousePointer2;
   const attachedSensor = item && value.items.find(i => i.attachedTo === item.id);
   const sensorKind = item?.kind === 'window' ? 'windowSensor' : 'doorSensor';
@@ -284,7 +291,7 @@ export default function PlacementPlanner({value, onChange, levels, cameraZones, 
 
   return <dialog ref={dialog} className="tara-placement" aria-labelledby="tara-placement-title" aria-describedby="tara-placement-caveat" data-analytics-private onCancel={e => {e.preventDefault(); onClose();}}>
     <div ref={glyphSource} hidden aria-hidden="true">{placementCatalog.map(entry => {const Icon = icons[entry.kind]; return <span key={entry.kind} data-glyph={entry.kind}><Icon size={24} color="#ffffff" /></span>;})}<span data-glyph="rotate"><RotateCw size={24} color="#ffffff" /></span></div>
-    <header className="tp-header"><div><span>Tara / Home plan</span><h2 id="tara-placement-title">Plan your rooms & devices</h2></div><Tool label="Close placement planner" onClick={onClose}><X /></Tool></header>
+    <header className="tp-header"><div><span>{kit.name} &middot; ${kit.price.toLocaleString('en-US')}{countsChanged ? '* · Counts changed' : ' flat'}</span><h2 id="tara-placement-title">Plan your rooms & devices</h2></div><Tool label="Close placement planner" onClick={onClose}><X /></Tool></header>
     <div className="tp-toolbar" aria-label="Map tools">
       <button type="button" className="tp-add-button" onClick={() => showPanel('add')}><Plus /><span>Add items</span></button>
       <div className="tp-tools"><Tool label="Undo" disabled={!past.length} onClick={undo}><Undo2 /></Tool><Tool label="Redo" disabled={!future.length} onClick={redo}><Redo2 /></Tool></div>
@@ -433,8 +440,9 @@ export default function PlacementPlanner({value, onChange, levels, cameraZones, 
             {!items.length && <p>No placements yet.</p>}
           </div>{imageData && <button type="button" className="tp-text-button" disabled={imageBusy} onClick={() => {const images = {...value.images}; delete images[floor]; commit({...value, images});}}><Trash2 /> Remove floor-plan image</button>}</section>
           <section className="tp-counts"><h3>Camera & presence estimate</h3><dl><div><dt>Cameras placed</dt><dd>{counts.cameras}</dd></div><div><dt>mmWave sensors placed</dt><dd>{counts.presence}</dd></div></dl>
-            <p>Current quote: {cameraZones} camera zones, {presenceZones} presence zones. Other placements go to scope review and are not priced here.</p>
-            <button type="button" className="tp-apply" disabled={!mismatch || counts.cameras + counts.presence === 0} onClick={() => {onApplyCounts(counts.cameras, counts.presence); setNotice('Camera and presence counts applied to the quote.');}}><Check /> Apply counts to quote</button>
+            <p>In your plan: {cameraZones} camera zones, {presenceZones} presence zones. Only mapped camera and presence counts replace existing counts. Other placements need review.</p>
+            {switchesKit && <p><strong>Applying cameras switches your plan to the AI + Camera Kit. Base price: $9,999.</strong></p>}
+            <button type="button" className="tp-apply" disabled={!mismatch} onClick={() => {onApplyCounts(counts.cameras, counts.presence); setNotice('Mapped counts applied to your plan.');}}><Check /> {switchesKit ? 'Switch kit & apply counts' : 'Apply counts to plan'}</button>
             {notice && <p role="status">{notice}</p>}
           </section>
         </div>

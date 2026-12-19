@@ -1,14 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3NPM15GXKZ"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-3NPM15GXKZ');
-    </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Can You Use Aqara Matter-over-Thread Devices With Home Assistant Without an Aqara Hub? | Tara Guides</title>
@@ -26,114 +18,7 @@
     <meta name="twitter:image" content="https://tarahome.ai/assets/generated/blog/aqara-matter-thread-home-assistant-without-aqara-hub/cover.png" />
     <link rel="icon" type="image/svg+xml" href="/assets/logo/tara-star.svg" />
     <link rel="preload" as="font" href="/fonts/Avenir_Book.woff2" type="font/woff2" crossorigin />
-    <style>
-      @font-face {
-        font-family: 'Tara Avenir';
-        src: url('/fonts/Avenir_Book.woff2') format('woff2'), url('/fonts/Avenir_Book.ttf') format('truetype');
-        font-display: optional;
-        font-style: normal;
-        font-weight: 400;
-      }
 
-      :root { color-scheme: light; --ink: #062820; --muted: #4d6258; --paper: #f5eddb; --line: #d7cfb9; --accent: #41a867; --surface: #fffaf0; }
-      * { box-sizing: border-box; }
-      body { background: radial-gradient(circle at 78% 8%, rgba(65, 168, 103, 0.16), transparent 28rem), linear-gradient(180deg, #f8f0de, var(--paper)); color: var(--ink); font-family: 'Tara Avenir', 'Avenir Next', ui-sans-serif, system-ui, sans-serif; line-height: 1.5; margin: 0; }
-      a { color: inherit; text-decoration-color: rgba(65, 168, 103, 0.42); text-underline-offset: 0.2em; }
-      nav, main, footer { margin: 0 auto; max-width: 1280px; padding-left: 32px; padding-right: 32px; }
-      nav { align-items: center; border-bottom: 1px solid var(--line); display: flex; gap: 18px; justify-content: space-between; min-height: 76px; }
-      nav div { display: flex; flex-wrap: wrap; gap: 16px; justify-content: flex-end; }
-      nav strong { font-size: 1.15rem; }
-      main { padding-bottom: 56px; padding-top: clamp(32px, 4.8vw, 56px); }
-      .hero { align-items: center; display: grid; gap: clamp(28px, 4.5vw, 64px); grid-template-columns: minmax(0, 0.58fr) minmax(320px, 0.42fr); min-height: clamp(300px, 42vh, 420px); padding-bottom: clamp(28px, 4vw, 44px); }
-      .hero-copy { display: grid; gap: 18px; }
-      .hero-visual { aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 28px; margin: 0 0 8px; overflow: hidden; }
-      .hero-visual img, .article-cover img, .blog-card-image img { display: block; height: 100%; object-fit: cover; width: 100%; }
-      .kicker { color: var(--accent); font-size: 0.88rem; font-weight: 900; letter-spacing: 0.02em; margin: 0 0 14px; text-transform: uppercase; }
-      h1 { font-size: clamp(2.8rem, 4.2vw, 4.55rem); letter-spacing: 0; line-height: 1.02; margin: 0; max-width: 16ch; text-wrap: balance; }
-      h2 { font-size: clamp(1.8rem, 2.8vw, 3rem); line-height: 1; margin: 0 0 16px; text-wrap: balance; }
-      h3 { font-size: 1.35rem; line-height: 1.08; margin: 0 0 8px; }
-      p { color: var(--muted); font-size: 1.08rem; font-weight: 650; margin: 0; max-width: 66ch; }
-      .lede { color: var(--ink); font-size: clamp(1.12rem, 1.38vw, 1.42rem); font-weight: 850; line-height: 1.2; max-width: 31ch; text-wrap: balance; }
-      .grid { display: grid; gap: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 32px; }
-      section.block { border-top: 1px solid var(--line); padding: clamp(30px, 4vw, 48px) 0; }
-      .hero + section.block { padding-top: clamp(30px, 4vw, 48px); }
-      .list { display: grid; gap: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
-      .list li { border-top: 1px solid var(--line); color: var(--ink); font-size: 1.08rem; font-weight: 800; padding: 16px 18px 16px 0; }
-      .card { background: color-mix(in srgb, var(--surface) 84%, transparent); border: 1px solid var(--line); border-radius: 28px; padding: 28px; }
-      .steps { counter-reset: step; display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
-      .steps li { align-items: center; border-top: 1px solid var(--line); counter-increment: step; display: grid; gap: 16px; grid-template-columns: 56px 1fr; min-height: 62px; }
-      .steps li::before { color: var(--accent); content: counter(step, decimal-leading-zero); font-size: 1.55rem; font-weight: 900; }
-      .faq details { border-top: 1px solid var(--line); padding: 18px 0; }
-      .faq summary { cursor: pointer; font-size: 1.2rem; font-weight: 850; }
-      .faq p { margin-top: 10px; }
-      .related { border-bottom: 1px solid var(--line); padding-bottom: clamp(36px, 4.5vw, 54px); }
-      .related h2 { margin-bottom: 24px; }
-      .links { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .links a { align-items: center; background: rgba(255, 250, 240, 0.48); border: 1px solid rgba(65, 168, 103, 0.32); border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42); display: inline-flex; font-size: 1rem; font-weight: 850; justify-content: center; line-height: 1.12; min-height: 64px; padding: 12px 14px; text-align: center; text-decoration: none; width: 100%; }
-      .links a:hover { background: rgba(65, 168, 103, 0.13); border-color: rgba(65, 168, 103, 0.52); }
-      .cta { align-items: center; background: rgba(65, 168, 103, 0.12); border: 1px solid rgba(65, 168, 103, 0.32); border-radius: 999px; display: inline-flex; font-weight: 850; min-height: 44px; padding: 0 16px; text-decoration: none; }
-      .cta { background: var(--accent); color: #061f18; margin-top: 24px; }
-      .blog-list { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .blog-card { align-content: space-between; background: rgba(255, 250, 240, 0.52); border: 1px solid var(--line); border-radius: 22px; display: grid; gap: 18px; min-height: 340px; overflow: hidden; padding: 0; text-decoration: none; }
-      .blog-card:hover { background: rgba(65, 168, 103, 0.1); border-color: rgba(65, 168, 103, 0.42); }
-      .blog-card span, .blog-card > p { padding-left: 24px; padding-right: 24px; }
-      .blog-card > p { padding-bottom: 24px; }
-      .blog-card-image { aspect-ratio: 16 / 9; border-bottom: 1px solid var(--line); margin: 0; overflow: hidden; }
-      .blog-card h2 { font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.05; margin: 0 0 14px; }
-      .blog-card p { font-size: 0.98rem; line-height: 1.35; }
-      .article { max-width: 1160px; padding-top: clamp(28px, 3vw, 42px); }
-      .article .hero { min-height: 0; padding-bottom: clamp(22px, 3vw, 34px); }
-      .article-hero { align-items: end; grid-template-columns: minmax(0, 0.62fr) minmax(300px, 0.38fr); }
-      .article h1 { font-size: clamp(2rem, 2.7vw, 3.2rem); line-height: 1.04; max-width: 1100px; }
-      .article .lede { font-size: clamp(1rem, 1.12vw, 1.16rem); line-height: 1.38; margin-top: 18px; max-width: 760px; }
-      .article-meta { color: var(--accent); display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.86rem; font-weight: 900; margin: 0 0 14px; text-transform: uppercase; }
-      .article-cover { aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 26px; margin: 0; overflow: hidden; }
-      .article-body { border-top: 1px solid var(--line); max-width: 780px; padding-top: clamp(22px, 3vw, 36px); }
-      .article-body h2 { font-size: clamp(1.55rem, 2.1vw, 2.25rem); line-height: 1.08; margin: 44px 0 14px; max-width: 760px; text-wrap: balance; }
-      .article-body h2:first-child { margin-top: 0; }
-      .article-body h3 { font-size: clamp(1.2rem, 1.45vw, 1.5rem); line-height: 1.12; margin: 30px 0 10px; max-width: 760px; text-wrap: balance; }
-      .article-body p, .article-body li { color: var(--ink); font-size: clamp(1rem, 1.05vw, 1.1rem); font-weight: 520; line-height: 1.66; }
-      .article-body p { margin: 0 0 18px; max-width: 760px; }
-      .article-body ul, .article-body ol { margin: 0 0 22px; max-width: 760px; padding-left: 1.35rem; }
-      .article-body li { margin: 0 0 10px; }
-      .article-body code { background: rgba(65, 168, 103, 0.12); border: 1px solid rgba(65, 168, 103, 0.22); border-radius: 6px; padding: 1px 5px; }
-      .article-body a { text-decoration-color: rgba(65, 168, 103, 0.62); }
-      .article-body .callout { background: rgba(65, 168, 103, 0.08); border: 1px solid rgba(65, 168, 103, 0.25); border-radius: 20px; margin: 24px 0; max-width: 780px; padding: 18px 20px; }
-      .article-body .callout p:last-child { margin-bottom: 0; }
-      .article-body .comparison-table { border: 1px solid var(--line); border-radius: 18px; margin: 24px 0 28px; max-width: 860px; overflow-x: auto; }
-      .article-body table { border-collapse: collapse; min-width: 720px; width: 100%; }
-      .article-body th, .article-body td { border-bottom: 1px solid var(--line); color: var(--ink); font-size: 0.98rem; line-height: 1.35; padding: 14px 16px; text-align: left; vertical-align: top; }
-      .article-body th { background: rgba(65, 168, 103, 0.1); font-weight: 900; }
-      .article-body tr:last-child td { border-bottom: 0; }
-      .article-body strong { font-weight: 900; }
-      .article-cta { margin-top: clamp(34px, 5vw, 64px); }
-      .source-list h2 { max-width: 18ch; }
-      .source-grid { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 26px; }
-      .source-grid > div { border-top: 1px solid var(--line); padding-top: 18px; }
-      .source-grid ul { display: grid; gap: 10px; list-style: none; margin: 14px 0 0; padding: 0; }
-      .source-grid li { color: var(--muted); font-size: 1.02rem; font-weight: 780; line-height: 1.25; }
-      .source-grid a { text-decoration-color: rgba(65, 168, 103, 0.55); }
-      .legal { max-width: 860px; }
-      .legal p, .legal li { color: var(--muted); font-size: 1.06rem; font-weight: 650; }
-      .legal section { border-top: 1px solid var(--line); padding: 24px 0; }
-      .legal ul { margin: 10px 0 0; padding-left: 1.2rem; }
-      footer { color: var(--muted); display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; padding-bottom: 34px; padding-top: 24px; }
-      @media (max-width: 1080px) { .links { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-      @media (max-width: 1080px) { .blog-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-      @media (max-width: 820px) { nav, main, footer { padding-left: 22px; padding-right: 22px; } .hero, .grid, .list, .article-hero, .source-grid { grid-template-columns: 1fr; } .hero { min-height: 0; } .links { grid-template-columns: repeat(2, minmax(0, 1fr)); } main { padding-top: 44px; } nav { align-items: flex-start; flex-direction: column; padding-bottom: 18px; padding-top: 18px; } h1 { font-size: clamp(2.6rem, 13vw, 4.1rem); } .lede { max-width: 34ch; } .blog-list { grid-template-columns: 1fr; } }
-      @media (max-width: 520px) { nav div { gap: 10px; } nav a { font-size: 0.94rem; } .links { grid-template-columns: 1fr; } .links a { min-height: 56px; } }
-
-      .article > article, .article-hero, .article-hero > *, .article-cover, .article-body { min-width: 0; }
-      .article-body .tldr { background: rgba(255, 250, 240, 0.74); border: 1px solid rgba(65, 168, 103, 0.28); border-left: 5px solid var(--accent); border-radius: 18px; margin: 0 0 34px; max-width: 820px; padding: 20px 22px 18px; }
-      .article-body .tldr-label { color: var(--accent); font-size: 0.82rem; font-weight: 950; letter-spacing: 0.08em; line-height: 1; margin: 0 0 12px; text-transform: uppercase; }
-      .article-body .tldr ul { display: grid; gap: 10px; margin: 0; max-width: none; padding-left: 1.18rem; }
-      .article-body .tldr li { font-size: clamp(0.98rem, 1.02vw, 1.06rem); font-weight: 680; line-height: 1.45; margin: 0; }
-      @media (max-width: 520px) { .article h1 { font-size: clamp(1.95rem, 9vw, 2.35rem); max-width: 100%; overflow-wrap: break-word; text-wrap: wrap; } .article .lede { max-width: 100%; text-wrap: wrap; } .article-cover, .article-body, .article-body .tldr, .article-body h2, .article-body h3, .article-body p, .article-body ul, .article-body ol { max-width: 100%; width: 100%; } .article-body .tldr { padding: 18px 16px 16px; } .article-body .tldr li { font-size: 0.98rem; overflow-wrap: break-word; } }
-
-
-      /* tara-blog-layout-v2:start */ main:not(.article) > .hero{margin-left:auto;margin-right:auto;max-width:1120px;width:100%;}.blog-list{gap:clamp(22px,2.2vw,32px);grid-template-columns:repeat(2,minmax(0,1fr));margin-left:auto;margin-right:auto;max-width:1120px;width:100%;}.blog-card{align-content:stretch;gap:0;grid-template-rows:auto 1fr auto;min-height:430px;}.blog-card > span{padding-bottom:24px;padding-top:28px;}.blog-card > p{padding-bottom:28px;padding-top:0;}.blog-card h2{font-size:clamp(1.55rem,2.1vw,2rem);line-height:1.12;margin-bottom:16px;text-wrap:pretty;}.blog-card p{font-size:1.04rem;line-height:1.55;}.article{max-width:1180px;}.article-hero{gap:clamp(36px,4.5vw,64px);margin-left:auto;margin-right:auto;max-width:1120px;width:100%;}.article-body{margin-left:auto;margin-right:auto;max-width:780px;padding-top:clamp(34px,4vw,50px);width:100%;}.article-body h2{line-height:1.14;margin-bottom:18px;margin-top:clamp(48px,5vw,62px);}.article-body h3{line-height:1.2;margin-bottom:14px;margin-top:38px;}.article-body p,.article-body li{font-size:clamp(1.06rem,1.12vw,1.16rem);line-height:1.75;}.article-body p{margin-bottom:24px;}.article-body li{margin-bottom:12px;}.article-body ul,.article-body ol{margin-bottom:28px;}.article-body .callout{margin-bottom:32px;margin-top:32px;padding:22px 24px;}.article-body .tldr{margin-bottom:44px;padding:24px 26px 22px;}.article-body .tldr li{font-size:1.04rem;line-height:1.58;}.article-cta,.source-list,.related{margin-left:auto;margin-right:auto;max-width:960px;width:100%;}.source-grid{gap:clamp(22px,3vw,36px);}@media (min-width:900px){.article-body .comparison-table{margin-left:50%;max-width:none;transform:translateX(-50%);width:min(920px,calc(100vw - 64px));}}@media (max-width:820px){main:not(.article) > .hero{max-width:38rem;}.blog-list{gap:22px;grid-template-columns:1fr;max-width:38rem;}.blog-card{min-height:0;}.article-hero{gap:28px;max-width:46rem;}.article-body p,.article-body li{font-size:1.06rem;line-height:1.7;}.article-cta,.source-list,.related{max-width:46rem;}}@media (max-width:520px){.blog-card > span{padding-bottom:20px;padding-top:22px;}.blog-card > p{padding-bottom:22px;}.blog-card h2{font-size:1.36rem;line-height:1.16;}.article-body{max-width:calc(100vw - 44px);padding-top:30px;}.article-body h2{margin-top:44px;}.article-body .tldr{margin-bottom:36px;padding:20px 18px 18px;}}/* tara-blog-layout-v2:end */
-      /* tara-blog-typography-v3:start */ body{font-weight:400;}h1,h2,h3{font-weight:400;}p,.lede{font-weight:400;}.blog-card h2,.blog-card p{font-weight:400;}.article-body p,.article-body li{font-weight:400;}.article-body .inline-figure figcaption,.source-grid li,.legal p,.legal li{font-weight:400;}.kicker,nav strong,.list li,.steps li::before,.faq summary,.links a,.cta,.article-meta,.article-body th,.article-body strong{font-weight:600;}/* tara-blog-typography-v3:end */
-    </style>
     <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@graph": [
@@ -254,26 +139,25 @@
     }
   ]
 }</script>
+    <link rel="stylesheet" href="/assets/tara-shell.css">
+    <link rel="stylesheet" href="/assets/library-design.css">
+    <script defer src="/assets/tara-shell.js"></script>
+    <script defer src="/assets/library-browse.js"></script>
   </head>
   <body>
-    <nav>
-      <a href="/"><strong>Tara</strong></a>
-      <div><a href="/">Home</a><a href="/configurator/">Configurator</a><a href="/blog/">Library</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
-    </nav>
-    <main class="article">
+    <div data-tara-header><!--th-start--><header class="th-head"><div class="th-bar"><a href="/" class="th-brand" aria-label="Tara Home"><span class="th-mark" aria-hidden="true"></span>Tara Home</a>
+    <nav aria-label="Main" id="th-links"><a href="/#how-it-works">How it works</a><a href="/#compare">Compare</a><a href="/#pricing">Kits & pricing</a><a href="/guides/">Buying guides</a><a href="/blog/">Library</a><a href="/setup/">Support</a></nav>
+    <a class="th-start" href="/configurator/">Plan my home <span aria-hidden="true">↗</span></a>
+    <button type="button" class="th-open" aria-expanded="false" aria-controls="th-links" aria-label="Open navigation"><span></span><span></span></button>
+  </div></header><!--th-end--></div>
+    <main class="library article" id="main">
       <article>
-        <header class="hero article-hero">
-          <div>
-            <p class="article-meta"><span>Matter &amp; Thread</span><span>July 7, 2026</span><span>11 min read</span></p>
-            <h1>Can You Use Aqara Matter-over-Thread Devices With Home Assistant Without an Aqara Hub?</h1>
-            <p class="lede">Aqara's native Matter-over-Thread sensors can pair directly to Home Assistant, but the right answer depends on Thread ownership, Aqara-only features, and whether the device started life in another app.</p>
-          </div>
-          <figure class="article-cover">
-            <img src="/assets/generated/blog/aqara-matter-thread-home-assistant-without-aqara-hub/cover-1200.webp" srcset="/assets/generated/blog/aqara-matter-thread-home-assistant-without-aqara-hub/cover-480.webp 480w, /assets/generated/blog/aqara-matter-thread-home-assistant-without-aqara-hub/cover-1200.webp 1200w" sizes="(max-width: 720px) 100vw, 1120px" width="1536" height="1024" decoding="async" alt="Aqara Matter-over-Thread sensors and a local Home Assistant hub arranged for direct local control" loading="eager" />
-          </figure>
-        </header>
-        <div class="article-body"><aside class="tldr" aria-label="TLDR summary">
-  <p class="tldr-label">TLDR</p>
+        <div class="lib-crumb"><a class="lib-link" href="/blog/">Library <span aria-hidden="true">&rarr;</span></a><span aria-hidden="true">/</span><a href="/blog/?topic=matter">Matter &amp; Thread</a></div>
+        <header class="article-hero">
+          <div><p class="kicker">Aqara Matter &amp; Thread</p><h1>Can You Use Aqara Matter-over-Thread Devices With Home Assistant Without an Aqara Hub?</h1><p class="lede">Aqara's native Matter-over-Thread sensors can pair directly to Home Assistant, but the right answer depends on Thread ownership, Aqara-only features, and whether the device started life in another app.</p>
+            <p class="article-meta"><span class="article-byline">By Tara Home</span><time datetime="2026-07-07">July 7, 2026</time><span>11 min read</span></p></div>
+          <aside class="tldr" aria-label="At a glance">
+  <p class="tldr-label">At a glance</p>
   <ul>
     <li><strong>Direct answer:</strong> yes, many Aqara Matter-over-Thread devices can work in Home Assistant without an Aqara hub. You still need Home Assistant Matter, a Thread border router, and the right Thread credentials on the phone used for setup.</li>
     <li><strong>Best next step:</strong> pair directly to Home Assistant when Home Assistant will run the automations. Use an Aqara Hub M3, M100, or another officially supported Aqara Matter hub only when you need Aqara Home app features, Zigbee mode, vendor-guided updates, or an Aqara family app.</li>
@@ -281,6 +165,22 @@
     <li><strong>Main caveat:</strong> direct Matter is local and clean, but it may expose fewer Aqara-specific settings than the Aqara app or Zigbee path. Test one exact model before buying a houseful.</li>
   </ul>
 </aside>
+        </header>
+        <div class="lib-reading">
+          <nav class="lib-toc" aria-label="Article sections"><details open><summary>In this article</summary><div><a href="#short-answer">Short Answer: The Hub Is Optional for Native Aqara Matter Devices</a>
+            <a href="#which-aqara-devices">Which Aqara Devices Fit This Advice?</a>
+            <a href="#path-table">The Four Real Setup Paths</a>
+            <a href="#direct-home-assistant-setup">Direct Home Assistant Setup: The Order That Wastes the Least Time</a>
+            <a href="#aqara-home-bee">What If Home Assistant Mentions an AqaraHome Thread Network?</a>
+            <a href="#when-aqara-hub-helps">When the Aqara Hub Is Actually the Right Answer</a>
+            <a href="#local-cloud-boundary">What Stays Local, and What May Still Need Cloud or Vendor Apps</a>
+            <a href="#safety-privacy">Safety and Privacy Guardrails</a>
+            <a href="#tara-recommendation">Tara's Recommendation</a>
+            <a href="#related-reading">Related Tara Reading</a>
+            <a href="#faq">FAQ</a>
+            <a href="#library-sources">Sources</a>
+            <a href="#library-next">Further reading</a></div></details></nav>
+          <div class="article-body">
 <h2 id="short-answer">Short Answer: The Hub Is Optional for Native Aqara Matter Devices</h2>
 <p><strong>If the Aqara device is a native Matter-over-Thread device, you do not need an Aqara hub just to use it in Home Assistant.</strong> Examples include <strong>Aqara Door and Window Sensor P2</strong>, <strong>Aqara Motion and Light Sensor P2</strong>, <strong>Aqara Presence Multi-Sensor FP300 in Thread mode</strong>, and <strong>Aqara Climate Sensor W100 in Thread mode</strong>. In plain English, Matter is the shared smart-home language, Thread is the low-power wireless mesh those battery sensors use, and Home Assistant can be the controller that owns the device.</p>
 <p>A Thread border router is still required. That is the small always-on radio bridge that lets Thread devices reach your normal home network. It can be Home Assistant Connect ZBT-2, Connect ZBT-1, Home Assistant Yellow, Apple TV 4K, HomePod mini, Nest Hub, Nest Wifi Pro, Google TV Streamer, or an Aqara hub with Thread, as long as the setup phone knows the correct Thread network credentials during pairing.</p>
@@ -292,7 +192,7 @@
 <span id="why-demand-is-high"></span>
 <h2 id="which-aqara-devices">Which Aqara Devices Fit This Advice?</h2>
 <p>Start by separating <strong>native Matter-over-Thread</strong> devices from older <strong>Zigbee</strong> Aqara devices. Matter is the cross-platform smart-home control standard. Thread is the low-power wireless mesh used by many battery Matter devices. Zigbee is a different low-power mesh that can be excellent in Home Assistant, but it is not the same radio and not the same setup path.</p>
-<div class="comparison-table">
+<div class="comparison-table" tabindex="0">
   <table>
     <thead>
       <tr>
@@ -305,35 +205,35 @@
     </thead>
     <tbody>
       <tr>
-        <td><strong>Door and Window Sensor P2</strong><br />Native Matter over Thread contact sensor.</td>
+        <td><strong>Door and Window Sensor P2</strong><br>Native Matter over Thread contact sensor.</td>
         <td>Pair directly to Home Assistant Matter when your Thread network is ready, or share from Aqara/Apple/Google with Matter multi-admin.</td>
         <td>Local Matter control in Home Assistant.</td>
         <td>No Aqara cloud needed for normal Home Assistant state and automations. Aqara app features and updates may still matter to some owners.</td>
         <td>Aqara's page requires a Matter-compatible Thread border router for each ecosystem. Do not confuse that with requiring an Aqara hub.</td>
       </tr>
       <tr>
-        <td><strong>Motion and Light Sensor P2</strong><br />Native Matter over Thread motion and illuminance sensor.</td>
+        <td><strong>Motion and Light Sensor P2</strong><br>Native Matter over Thread motion and illuminance sensor.</td>
         <td>Direct Home Assistant Matter pairing is the clean local path. Apple or Google first can be practical if that ecosystem already owns the Thread network.</td>
         <td>Local Matter control once commissioned correctly.</td>
         <td>No vendor cloud for ordinary Home Assistant automations. Feature depth depends on what the Matter firmware exposes.</td>
         <td>Community testing reports fewer tuning settings than some Zigbee Aqara sensors. Test motion timing and light entities before buying many.</td>
       </tr>
       <tr>
-        <td><strong>Presence Multi-Sensor FP300</strong><br />Can use Thread/Matter or Zigbee depending on mode.</td>
+        <td><strong>Presence Multi-Sensor FP300</strong><br>Can use Thread/Matter or Zigbee depending on mode.</td>
         <td>Use Thread/Matter for cross-platform local control. Use Zigbee when Aqara app settings or Zigbee behavior are more important.</td>
         <td>Thread mode can integrate with Home Assistant as a Matter controller. Zigbee can be local through a Home Assistant Zigbee network or an Aqara hub path.</td>
         <td>Aqara says Zigbee mode unlocks exclusive Aqara Home app features. Thread mode avoids the hub but may expose a different feature set.</td>
         <td>Do not assume Thread and Zigbee run simultaneously. Choose the mode for the room and support path.</td>
       </tr>
       <tr>
-        <td><strong>Climate Sensor W100</strong><br />Matter-over-Thread or Zigbee temperature/humidity display.</td>
+        <td><strong>Climate Sensor W100</strong><br>Matter-over-Thread or Zigbee temperature/humidity display.</td>
         <td>Use Matter-over-Thread for Apple, Google, Alexa, and Home Assistant style interoperability. Use Zigbee with an Aqara hub for Aqara-specific extras.</td>
         <td>Local control is possible through Matter when the Thread path is healthy.</td>
         <td>Aqara's product copy points Zigbee users back to an Aqara hub for exclusive features and enhanced performance.</td>
         <td>Regional availability and firmware behavior can vary. Verify exact entities in Home Assistant before standardizing on it.</td>
       </tr>
       <tr>
-        <td><strong>Older Aqara Zigbee sensors</strong><br />Water leak, contact, temperature, vibration, buttons, and many pre-Matter devices.</td>
+        <td><strong>Older Aqara Zigbee sensors</strong><br>Water leak, contact, temperature, vibration, buttons, and many pre-Matter devices.</td>
         <td>Use an Aqara hub, HomeKit Device path, ZHA, or Zigbee2MQTT depending on the install.</td>
         <td>Direct Zigbee to Home Assistant can be local. Aqara hub paths vary by model and bridge behavior.</td>
         <td>Aqara app and hub may be part of the official support path. Direct Home Assistant Zigbee is common community practice, not the same as Matter certification.</td>
@@ -344,7 +244,7 @@
 </div>
 <h2 id="path-table">The Four Real Setup Paths</h2>
 <p>Use this table before resetting devices or buying another hub. It separates official support, local control, cloud dependency, Matter/HomeKit paths, and community caveats.</p>
-<div class="comparison-table">
+<div class="comparison-table" tabindex="0">
   <table>
     <thead>
       <tr>
@@ -364,7 +264,7 @@
         <td>Choose when Home Assistant is the automation brain. Avoid if you do not have a stable Thread border router, IPv6/mDNS basics, or a supportable phone setup path.</td>
       </tr>
       <tr>
-        <td><strong>Pair to Aqara Home first through Aqara hub</strong><br />Examples: Hub M3 or Hub M100 where supported by exact model and firmware.</td>
+        <td><strong>Pair to Aqara Home first through Aqara hub</strong><br>Examples: Hub M3 or Hub M100 where supported by exact model and firmware.</td>
         <td>Aqara Hub M100 product material describes Thread border-router, local automation, and Matter bridge roles. Aqara's M3 announcement describes a multi-protocol Matter controller with edge capabilities.</td>
         <td>Some Aqara automations can run locally on newer hubs, but Aqara app setup, remote access, notifications, updates, and account behavior are separate from Home Assistant.</td>
         <td>After adding the device to Aqara Home, generate a fresh Matter sharing code and add that device to Home Assistant as another Matter controller.</td>
@@ -431,7 +331,8 @@
 <p>Normal Home Assistant control over Matter is local. Aqara app features, remote app behavior, some firmware workflows, notifications, and advanced vendor settings may still need Aqara software or an Aqara account.</p>
 <h3 id="thread-or-zigbee">Should I use Thread/Matter or Zigbee for Aqara FP300 and W100?</h3>
 <p>Use Thread/Matter when you want cross-platform local control without an Aqara hub. Use Zigbee through an Aqara hub or a Home Assistant Zigbee setup when you need the Aqara-specific tuning or Zigbee behavior that the Matter path does not expose.</p></div>
-        <section class="block source-list">
+        </div>
+        <section class="block source-list" id="library-sources">
           <p class="kicker">Sources</p>
           <h2>Documentation and further reading</h2>
           <div class="source-grid">
@@ -469,21 +370,24 @@
             </div>
           </div>
         </section>
+        <section class="lib-related"><h2 id="library-next">Further reading</h2><div><a class="lib-link" href="/blog/which-hub-ikea-matter-thread-2026/">Which Hub Do IKEA Matter Devices Need? <span aria-hidden="true">&rarr;</span></a>
+          <a class="lib-link" href="/blog/aqara-m100-m200-m3-thread-border-router-home-assistant/">Aqara M100 vs M200 vs M3: Which Should You Buy? <span aria-hidden="true">&rarr;</span></a>
+          <a class="lib-link" href="/guides/matter-thread-zigbee-zwave-homeowner-guide/">Matter vs Thread vs Zigbee vs Z-Wave for Homeowners <span aria-hidden="true">&rarr;</span></a></div></section>
         <section class="block article-cta">
-          <p class="kicker">Turn the guide into a home plan</p>
+
           <h2>Want Aqara sensors without another hidden support path?</h2>
           <p>Tara packages the hub, Thread radio plan, Matter pairing order, and local automation defaults so Aqara devices do not become a second smart-home stack by accident.</p>
-          <a class="cta" href="/configurator/">Open the configurator</a>
-        </section>
-        <section class="block related">
-          <p class="kicker">Related Tara pages</p>
-          <div class="links"><a href="/home-assistant-smart-home-kit/">Home Assistant smart home kit</a><a href="/local-smart-home-hub/">Local smart home hub</a><a href="/blog/which-thread-border-router-home-assistant-2026/">Thread border router guide</a><a href="/blog/pair-matter-devices-home-assistant-or-apple-google-first/">Matter pairing order</a><a href="/blog/matter-multi-admin-home-assistant-apple-google-alexa-smartthings/">Matter multi-admin</a><a href="/blog/mmwave-matter-thread-presence-sensor-home-assistant/">mmWave Thread sensors</a><a href="/blog/eve-matter-thread-home-assistant-without-apple-home/">Eve Thread guide</a><a href="/configurator/">Configurator</a></div>
+          <a class="cta" href="/configurator/?kit=ai">Plan an AI Kit</a> <a class="lib-link" href="/#pricing">Compare kits <span aria-hidden="true">→</span></a>
         </section>
       </article>
     </main>
-    <footer>
-      <span>Configured smart-home kits from Spokane, Washington.</span>
-      <span>&copy; 2026 Tara Home. All rights reserved.</span>
-    </footer>
+    <div data-tara-footer><!--th-start--><footer class="th-foot">
+    <div class="th-foot-inner">
+      <div><a href="/" class="th-brand" aria-label="Tara Home"><span class="th-mark" aria-hidden="true"></span>Tara Home</a><p>Local smart home kits.<br>Planned in Spokane, Washington.</p><a href="mailto:hello@tarahome.ai">hello@tarahome.ai</a></div>
+      <div><strong>Plan</strong><a href="/#pricing">Kits & pricing</a><a href="/configurator/">Home planner</a><a href="/smart-home-kit/">What’s included</a><a href="/smart-home/">Room by room</a><a href="/spokane-smart-home/">Spokane</a><a href="/no-subscription-smart-home/">Local routines</a></div>
+      <div><strong>Explore</strong><a href="/#how-it-works">How it works</a><a href="/#tour">App tour</a><a href="/#compatibility">Device compatibility</a><a href="/#future">Future robotics</a><a href="/blog/">Library</a><a href="/guides/">Buyer guides</a><a href="/tara-assistant/">Tara Assistant</a><a href="/camera-kit/">Camera coverage</a></div>
+      <div><strong>Support</strong><a href="/setup/">Setup center</a><a href="/setup/voice/">Voice setup</a><a href="/#faq">FAQs</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
+    </div><div class="th-base">© 2026 Tara Home<a href="#top" data-up>Back to top ↑</a></div>
+  </footer><!--th-end--></div>
   </body>
 </html>

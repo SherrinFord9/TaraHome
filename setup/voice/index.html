@@ -3,114 +3,156 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Set up an Atom EchoS3R on your home server | Tara Home</title>
-  <meta name="description" content="Plug a new M5Stack Atom EchoS3R into your Tara home server, install Tara Voice from Home Assistant on your phone, and test Okay Nabu. A step-by-step photo guide.">
-  <link rel="canonical" href="https://tarahome.ai/setup/voice/">
-  <meta property="og:title" content="Add a voice assistant to a room | Tara Home">
-  <meta property="og:image" content="https://tarahome.ai/setup/voice/atom.webp">
-  <meta property="og:description" content="A photo guide to setting up an Atom EchoS3R with a Tara home server and your phone.">
+  <title>Set up an Atom EchoS3R | Tara Home</title>
+  <meta name="description" content="Connect a new Echo to your Tara home server and install Tara Voice from Home Assistant on your phone. No laptop needed.">
   <meta name="referrer" content="no-referrer">
+  <link rel="canonical" href="https://tarahome.ai/setup/voice/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tarahome.ai/setup/voice/">
+  <meta property="og:title" content="Set up an Atom EchoS3R | Tara Home">
+  <meta property="og:description" content="Connect a new Echo to your Tara home server and install Tara Voice from Home Assistant on your phone. No laptop needed.">
+  <meta property="og:image" content="https://tarahome.ai/setup/voice/atom.webp">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="./guide.css">
+  <link rel="stylesheet" href="/assets/tara-shell.css">
+  <link rel="stylesheet" href="/assets/walkthrough-guides.css">
+  <script defer src="/assets/tara-shell.js"></script>
+  <script defer src="/assets/walkthrough-steps.js"></script>
 </head>
-<body id="top">
-  <header><nav class="wrap" aria-label="Site">
-    <a href="/" class="brand">Tara<span>Home</span></a>
-    <div><a href="#help">Troubleshooting</a><a class="support" href="mailto:hello@tarahome.ai">Contact support</a></div>
-  </nav></header>
-  <main>
-    <div class="wrap intro">
-      <div>
-        <p class="category">Voice setup guide</p>
-        <h1>Add an Atom EchoS3R to your home</h1>
-        <p class="lead">Plug the Echo into your <strong>Tara home server</strong>. Use Home Assistant on your phone to install Tara Voice. You won’t need a laptop.</p>
-        <a class="primary" href="#open">Start setup <span aria-hidden="true">↓</span></a>
-        <span class="duration">Allow 10–15 minutes</span>
+<body class="walk-page" id="top">
+  <div data-tara-header><!--th-start--><header class="th-head"><div class="th-bar"><a href="/" class="th-brand" aria-label="Tara Home"><span class="th-mark" aria-hidden="true"></span>Tara Home</a>
+    <nav aria-label="Main" id="th-links"><a href="/#how-it-works">How it works</a><a href="/#compare">Compare</a><a href="/#pricing">Kits & pricing</a><a href="/guides/">Buying guides</a><a href="/blog/">Library</a><a href="/setup/">Support</a></nav>
+    <a class="th-start" href="/configurator/">Plan my home <span aria-hidden="true">↗</span></a>
+    <button type="button" class="th-open" aria-expanded="false" aria-controls="th-links" aria-label="Open navigation"><span></span><span></span></button>
+  </div></header><!--th-end--></div>
+  <main class="walk" id="main">
+    <div class="walk-width">
+      <div class="walk-hero walk-echo">
+        <div>
+          <p class="walk-crumb"><a href="/setup/">Setup &amp; support</a> <span>/</span> Voice</p>
+          <h1>Set up an Atom EchoS3R</h1>
+          <p class="walk-lead">Connect a new Echo to your Tara home server and install Tara Voice from Home Assistant on your phone. No laptop needed.</p>
+          <div class="walk-actions">
+            <a class="walk-action" href="#prep">Check your device <span aria-hidden="true">&darr;</span></a>
+            <a href="#help">Troubleshooting</a>
+          </div>
+        </div>
+        <figure><img src="/setup/voice/atom.webp" width="1200" height="1200" alt="Turquoise M5Stack Atom EchoS3R with a large top button, speaker holes and a USB-C socket." decoding="async" fetchpriority="high"><figcaption>M5Stack Atom EchoS3R / VoiceS3R &middot; <strong>C126-ECHO</strong></figcaption></figure>
       </div>
-      <figure class="product">
-        <img width="1200" height="1200" src="atom.webp" alt="Turquoise M5Stack Atom EchoS3R with a large top button, speaker holes and USB-C socket.">
-        <figcaption>M5Stack Atom EchoS3R / VoiceS3R <strong>C126-ECHO</strong></figcaption>
-      </figure>
+      <div class="walk-columns walk-manual">
+        <nav class="walk-outline" aria-label="Setup steps">
+          <p class="walk-tag">5 steps &middot; 10&ndash;15 minutes</p>
+          <a href="#prep">Before you start</a>
+          <a href="#open">1. Open the app</a>
+          <a href="#connect">2. Connect the Echo</a>
+          <a href="#reset">3. Side reset</a>
+          <a href="#install">4. Install Tara Voice</a>
+          <a href="#test">5. Test and move</a>
+          <a href="#help">Troubleshooting</a>
+        </nav>
+        <article class="walk-text" aria-label="Set up an Atom EchoS3R">
+          <section id="prep">
+            <h2>Before you start</h2>
+            <p>Allow 10&ndash;15 minutes. Keep the Echo unplugged until step 2.</p>
+            <ul>
+              <li>A <strong>new, factory-configured M5Stack Atom EchoS3R / VoiceS3R (C126-ECHO)</strong> and a USB-C cable that carries data, not just power.</li>
+              <li>Your Tara server with <strong>Tara Voice Setup</strong> installed and your home&rsquo;s 2.4 GHz Wi-Fi saved.</li>
+              <li>Your phone signed in to Home Assistant as the <strong>home owner</strong>.</li>
+            </ul>
+            <fieldset class="walk-model" id="model">
+              <legend>Which Echo do you have?</legend>
+              <label><input type="radio" name="model" value="new"> A new, factory-configured C126-ECHO</label>
+              <label><input type="radio" name="model" value="other"> Another model, already set up or unsure</label>
+              <div role="status">
+                <p class="walk-stop"><strong>Stop here unless you have the new C126-ECHO.</strong> For the original Atom Echo (C008-C), use <a href="https://www.home-assistant.io/voice_control/thirteen-usd-voice-remote/">Home Assistant&rsquo;s computer-based guide</a>. For other models or a previously set up Echo, <a href="mailto:hello@tarahome.ai">check with Tara Home</a> before proceeding.</p>
+                <p class="walk-ready">This is the model for the server installer. <a href="#open">Start setup &rarr;</a></p>
+              </div>
+            </fieldset>
+          </section>
+          <section id="open">
+            <p class="walk-tag">Step 1 of 5</p>
+            <h2>Open Tara Voice Setup</h2>
+            <p>In the <strong>Home Assistant</strong> app, go to <strong>Settings &rarr; Apps &rarr; Tara Voice Setup</strong>. Tap <strong>Open Web UI</strong>. If the app is stopped, tap <strong>Start</strong> first.</p>
+            <p>Look for <strong>Connect a new Echo</strong>. Keep the installer open on your phone. This guide never connects to your server or asks for a password.</p>
+            <figure class="walk-screen"><img width="880" height="906" src="waiting.png" alt="Tara Voice Setup showing Connect a new Echo with the Connect step highlighted."></figure>
+          </section>
+          <section id="connect">
+            <p class="walk-tag">Step 2 of 5</p>
+            <h2>Connect the Echo to your server</h2>
+            <p>Connect only one new, factory-configured <strong>C126-ECHO</strong> at a time. Plug the USB-C end into the Echo and the other end directly into a spare USB port on the computer that runs Tara. Leave your other devices connected.</p>
+            <figure class="walk-hardware"><img width="1200" height="1200" loading="lazy" src="usb.webp" alt="The oval USB-C socket above the white connector on the short edge of the Echo."><figcaption>Use the oval USB-C socket, not the white connector.</figcaption></figure>
+            <p>Wait until your phone says <strong>Echo detected</strong> before pressing reset.</p>
+          </section>
+          <section id="reset">
+            <p class="walk-tag">Step 3 of 5</p>
+            <h2>Hold the small side button</h2>
+            <p>Leave the cable connected. Hold the <strong>small reset button on the side</strong> for about two seconds. Release it when the green light comes on. The light should go out. This puts the Echo in download mode.</p>
+            <figure class="walk-hardware"><img width="1200" height="1200" loading="lazy" src="reset.webp" alt="Small rectangular reset button below the two narrow slots on the side of the turquoise Echo."><figcaption>Press this side button, not the large button on top.</figcaption></figure>
+            <p>Wait for <strong>Install on this Echo?</strong> on your phone. Keep the Echo in the same USB port.</p>
+          </section>
+          <section id="install">
+            <p class="walk-tag">Step 4 of 5</p>
+            <h2>Confirm and install Tara Voice</h2>
+            <p>Only confirm if you just connected this new Echo. Note the device ending so you can identify it later. If you are unsure, stop. The prompt expires after five minutes.</p>
+            <p>In the installer on your phone, check the box and tap <strong>Install Tara Voice</strong> once.</p>
+            <aside><strong>Leave the cable connected until you see &ldquo;Ready to test.&rdquo;</strong> The backup takes several minutes. Do not press any buttons, restart the server or start a separate ESPHome pairing.</aside>
+            <figure class="walk-screen"><img width="880" height="1350" loading="lazy" src="confirm.png" alt="Install on this Echo? screen, with an unchecked approval box and the Install Tara Voice button."><figcaption>Example only. Your device ending will be different.</figcaption></figure>
+            <p>The server checks the board and saves a factory backup before replacing the firmware. It then sends the saved Wi-Fi settings over USB, pairs the Echo with Home Assistant and enables voice control. This does not turn on ambient recording.</p>
+          </section>
+          <section id="test">
+            <p class="walk-tag">Step 5 of 5</p>
+            <h2>Listen for two replies</h2>
+            <p>Once you see <strong>Ready to test</strong>, ask these questions. Wait for the entire first reply before speaking again.</p>
+            <blockquote>&ldquo;Okay Nabu, what time is it?&rdquo;<br>&ldquo;Okay Nabu, what day is it?&rdquo;</blockquote>
+            <p>Move the Echo to a USB power adapter in its room. After it reconnects, open <strong>Settings &rarr; Devices &amp; services &rarr; ESPHome</strong>. Select the new <strong>tara-voice-&hellip;</strong> device matching the ending you saw. Tap the pencil, assign its area and save.</p>
+            <p>Ask for the time once more in its new location. To add another new Echo, make sure the first is unplugged from the server and <a href="#prep">check the next device</a>.</p>
+          </section>
+          <section id="help">
+            <h2>Troubleshooting</h2>
+            <details>
+              <summary>I can&rsquo;t find Tara Voice Setup.</summary>
+              <p>Check Settings &rarr; Apps, not the sidebar or the public app store. Make sure you are in the correct home with the owner account. If the app is missing, ask Tara Home to check your server.</p>
+            </details>
+            <details>
+              <summary>It still says &ldquo;Connect a new Echo.&rdquo;</summary>
+              <p>Only before starting an install, unplug the new Echo for ten seconds. Try a known USB data cable and a different port on the server. A wall charger will not work for setup. Wait for &ldquo;Echo detected&rdquo; before pressing reset.</p>
+            </details>
+            <details>
+              <summary>The green light doesn&rsquo;t appear.</summary>
+              <p>Check the <a href="#reset">side button photo</a>. Hold the small side button, not the top. If the server never recognized the Echo, check the model and cable first.</p>
+            </details>
+            <details>
+              <summary>Setup expired or no firmware was written.</summary>
+              <p>Only if the prompt expired before installation or the installer confirms no firmware was written, unplug the Echo for ten seconds, reconnect and wait for detection. If the checks fail again, stop. Previously flashed devices and other factory software versions may not be supported.</p>
+            </details>
+            <details>
+              <summary>The screen closed, or setup needs attention.</summary>
+              <p>Leave the cable connected. Reopen Tara Voice Setup from Settings &rarr; Apps to check the current step. If it says &ldquo;Setup needs attention,&rdquo; do not flash again. Contact support with the step name only.</p>
+            </details>
+            <details>
+              <summary>I see &ldquo;Ready to test&rdquo; but hear nothing.</summary>
+              <p>Check that the new ESPHome device is online, its microphone is not muted and the volume is audible. Its assistant should be <strong>Tara Local Voice</strong>, the wake word <strong>Okay Nabu</strong> and the wake word engine <strong>On device</strong>. Give the first reply extra time. Do not reflash to troubleshoot audio.</p>
+            </details>
+            <aside>Still stuck? <a href="mailto:hello@tarahome.ai?subject=Tara%20Home%3A%20Voice%20setup">Email Tara Home</a> with the step name only. Leave out passwords, device IDs and personal details.</aside>
+            <p class="walk-credit">Product photos and reset instructions: <a href="https://docs.m5stack.com/en/core/Atom_VoiceS3R">M5Stack</a>.</p>
+          </section>
+        </article>
+      </div>
     </div>
-    <section class="prep" aria-labelledby="prep">
-      <div class="wrap">
-        <h2 id="prep">Before you start</h2>
-        <ul>
-          <li>A new, factory-configured <strong>C126-ECHO</strong> and a USB-C cable that carries data, not just power.</li>
-          <li>A Tara server with <strong>Tara Voice Setup</strong> installed and your home’s 2.4 GHz Wi-Fi saved.</li>
-          <li>Your phone signed in to Home Assistant as the <strong>home owner</strong>.</li>
-        </ul>
-        <details>
-          <summary>Have the original Atom Echo or a different model?</summary>
-          <p>Stop here. The server installer only accepts the factory version of the C126-ECHO shown above. For the original Atom Echo (C008-C), follow <a href="https://www.home-assistant.io/voice_control/thirteen-usd-voice-remote/">Home Assistant’s separate computer-based guide</a>. Don’t use these steps on an Echo that’s already set up.</p>
-        </details>
+    <div class="walk-band">
+      <div class="walk-width walk-pair">
+        <a class="walk-link" href="/setup/">All setup guides <span aria-hidden="true">&rarr;</span></a>
+        <a class="walk-link" href="/setup/lights/">Next: Group two reading lamps <span aria-hidden="true">&rarr;</span></a>
       </div>
-    </section>
-    <div class="wrap manual">
-      <nav class="contents" aria-label="Steps">
-        <strong>In this guide</strong>
-        <a href="#open">1. Open the app</a>
-        <a href="#connect">2. Connect the Echo</a>
-        <a href="#reset">3. Press side reset</a>
-        <a href="#install">4. Install Tara Voice</a>
-        <a href="#test">5. Test and move it</a>
-        <a href="#help">Troubleshooting</a>
-      </nav>
-      <article>
-        <section id="open">
-          <p class="category">Step 1 of 5</p>
-          <h2>Open Tara Voice Setup</h2>
-          <p>In the <strong>Home Assistant</strong> app, go to <strong>Settings → Apps → Tara Voice Setup</strong>. Tap <strong>Open Web UI</strong>. If the app is stopped, tap <strong>Start</strong> first.</p>
-          <p>Look for <strong>Connect a new Echo</strong>. Keep the installer open on your phone. This website is just the guide. It never connects to your server or asks for a password.</p>
-          <figure class="screen"><img width="880" height="906" src="waiting.png" alt="Tara Voice Setup showing Connect a new Echo with the Connect step highlighted."></figure>
-        </section>
-        <section id="connect">
-          <p class="category">Step 2 of 5</p>
-          <h2>Connect the Echo to your server</h2>
-          <p>Plug the USB-C end into the Echo. Plug the other end directly into a spare USB port on the computer that runs Tara. Leave your other devices connected.</p>
-          <figure class="hardware"><img width="1200" height="1200" loading="lazy" src="usb.webp" alt="The dark oval USB-C socket above the white connector on the short edge of the Echo.">
-            <figcaption>Use the oval USB-C socket, not the white connector.</figcaption></figure>
-          <p>Wait until your phone says <strong>Echo detected</strong>. Connect only one new Echo at a time.</p>
-        </section>
-        <section id="reset">
-          <p class="category">Step 3 of 5</p>
-          <h2>Hold the small side button</h2>
-          <p>With the cable still connected, hold the <strong>small reset button on the side</strong> for about two seconds. Release it when the green light comes on. The light should go out. This puts the Echo in download mode.</p>
-          <figure class="hardware"><img width="1200" height="1200" loading="lazy" src="reset.webp" alt="Small rectangular reset button below the two narrow slots on the side of the turquoise Echo.">
-            <figcaption>Press this side button, not the large button on top.</figcaption></figure>
-          <p>Wait for <strong>Install on this Echo?</strong> on your phone. Keep it in the same USB port.</p>
-        </section>
-        <section id="install">
-          <p class="category">Step 4 of 5</p>
-          <h2>Confirm and install Tara Voice</h2>
-          <p>Only confirm if you just connected this new Echo. Check the box and tap <strong>Install Tara Voice</strong> once. The prompt expires after five minutes.</p>
-          <figure class="screen"><img width="880" height="1350" loading="lazy" src="confirm.png" alt="Install on this Echo? screen, with an unchecked approval box and the Install Tara Voice button.">
-            <figcaption>Example with a demo label. Your device ending will be different.</figcaption></figure>
-          <p>The server checks the board and saves a factory backup before replacing the firmware. It then sends the saved Wi-Fi settings over USB, pairs the Echo with Home Assistant and enables voice control. This does not turn on ambient recording.</p>
-          <aside><strong>Leave the cable connected until you see “Ready to test.”</strong> The backup takes several minutes. Don’t press any buttons, restart the server or start a separate ESPHome pairing.</aside>
-        </section>
-        <section id="test">
-          <p class="category">Step 5 of 5</p>
-          <h2>Listen for two replies</h2>
-          <p>Once you see <strong>Ready to test</strong>, try these two questions. Wait for the entire first reply before speaking again.</p>
-          <blockquote>“Okay Nabu, what time is it?”</blockquote>
-          <blockquote>“Okay Nabu, what day is it?”</blockquote>
-          <p>Move the Echo to a USB power adapter in its room. After it reconnects, go to <strong>Settings → Devices &amp; services → ESPHome</strong>. Open the new <strong>tara-voice-…</strong> device matching the ending you saw. Tap the pencil, assign its area and save.</p>
-          <p>Ask for the time once more in its new location. To add another new Echo, unplug the first from the server and <a href="#open">start again</a>.</p>
-        </section>
-        <section id="help">
-          <h2>Troubleshooting</h2>
-          <details><summary>I can’t find Tara Voice Setup.</summary><p>It’s under Settings → Apps, not in the sidebar or the public app store. Check that you’re in the correct home with the owner account. If it’s missing, contact Tara Home to check your server.</p></details>
-          <details><summary>It still says “Connect a new Echo.”</summary><p>Before starting an install, unplug the new Echo for ten seconds. Try a known USB data cable and a different port on the server. A wall charger won’t work for setup. Wait for “Echo detected” before pressing reset.</p></details>
-          <details><summary>The green light doesn’t appear.</summary><p>Check the <a href="#reset">side button photo</a>. Hold the small side button, not the top. If the server never recognized the Echo, check the model and cable first.</p></details>
-          <details><summary>Setup expired or no firmware was written.</summary><p>Unplug the Echo for ten seconds, reconnect, and wait for detection. If the checks fail again, stop. A previously flashed Echo or a different factory software version may not be supported.</p></details>
-          <details><summary>The screen closed, or setup needs attention.</summary><p>Leave the USB cable connected. Reopen Tara Voice Setup from Settings → Apps to check the current step. If it says “Setup needs attention,” don’t flash again. Contact support with the step name only.</p></details>
-          <details><summary>I see “Ready to test” but hear nothing.</summary><p>Check that the new ESPHome device is online, its microphone isn’t muted and the volume is audible. Its assistant should be <strong>Tara Local Voice</strong>, the wake word <strong>Okay Nabu</strong> and the wake word engine <strong>On device</strong>. Give the first reply extra time. Don’t reflash to troubleshoot audio.</p></details>
-          <p class="contact">Still stuck? <a href="mailto:hello@tarahome.ai?subject=Tara%20Voice%20Setup">Email Tara Home</a> with the step and message you saw. Leave out passwords, device IDs and personal details.</p>
-        </section>
-      </article>
     </div>
   </main>
-  <footer><div class="wrap"><span>Product photos and reset instructions: <a href="https://docs.m5stack.com/en/core/Atom_VoiceS3R">M5Stack</a></span><a href="#top">Back to top ↑</a></div></footer>
+  <div data-tara-footer><!--th-start--><footer class="th-foot">
+    <div class="th-foot-inner">
+      <div><a href="/" class="th-brand" aria-label="Tara Home"><span class="th-mark" aria-hidden="true"></span>Tara Home</a><p>Local smart home kits.<br>Planned in Spokane, Washington.</p><a href="mailto:hello@tarahome.ai">hello@tarahome.ai</a></div>
+      <div><strong>Plan</strong><a href="/#pricing">Kits & pricing</a><a href="/configurator/">Home planner</a><a href="/smart-home-kit/">What’s included</a><a href="/smart-home/">Room by room</a><a href="/spokane-smart-home/">Spokane</a><a href="/no-subscription-smart-home/">Local routines</a></div>
+      <div><strong>Explore</strong><a href="/#how-it-works">How it works</a><a href="/#tour">App tour</a><a href="/#compatibility">Device compatibility</a><a href="/#future">Future robotics</a><a href="/blog/">Library</a><a href="/guides/">Buyer guides</a><a href="/tara-assistant/">Tara Assistant</a><a href="/camera-kit/">Camera coverage</a></div>
+      <div><strong>Support</strong><a href="/setup/">Setup center</a><a href="/setup/voice/">Voice setup</a><a href="/#faq">FAQs</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
+    </div><div class="th-base">© 2026 Tara Home<a href="#top" data-up>Back to top ↑</a></div>
+  </footer><!--th-end--></div>
 </body>
 </html>

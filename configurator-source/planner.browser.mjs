@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict';
+const {chromium} = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const origin = new URL(process.argv[2]).origin;
+assert.ok(['127.0.0.1', 'localhost'].includes(new URL(origin).hostname));
+const browser = await chromium.launch({executablePath: process.env.CHROME_PATH});
+try {
+  for (const width of [1440, 390, 320]) {
+    const page = await browser.newPage({viewport: {width, height: width > 640 ? 920 : 800}, serviceWorkers: 'block'});
+    const errors = [];
+    page.setDefaultTimeout(4500);
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('response', response => {if (!response.ok()) errors.push(response.url());});
+    await page.route('**/*', route => {
+      const req = route.request();
+      if (req.method() === 'GET' && new URL(req.url()).origin === origin) return route.continue();
+      errors.push(req.url());
+      return route.abort();
+    });
+    const button = name => page.getByRole('button', {name, exact: typeof name === 'string'});
+    const click = name => button(name).click();
+    const check = async (camera = false, changed = false) => {
+      const price = page.locator('.tara-cfg-preview-price strong');
+      assert.equal(await price.innerText(), (camera ? '$9,999' : '$4,999') + (changed ? '*' : ''));
+      assert.equal(await page.locator('.tara-cfg-price-note').isVisible(), changed);
+      const box = await price.boundingBox();
+      assert.ok(box.y >= 0 && box.y + box.height <= page.viewportSize().height, JSON.stringify(box));
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    };
+    const shot = async name => {
+      if (process.env.SHOTS) await page.screenshot({path: '.build/' + name + width + '.png'});
+    };
+    await page.goto(origin + '/configurator/?kit=camera');
+    await page.locator('#tara-bedrooms').waitFor();
+    await check(true);
+    await page.goto(origin + '/configurator/?kit=ai');
+    await page.locator('#tara-bedrooms').waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    assert.equal(await page.locator('.th-head').count(), 1);
+    assert.equal(await page.locator('.th-foot').count(), 1);
+    await check();
+    await shot('home');
+    await page.locator('.tara-cfg-skip').press('Enter');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'configurator-content');
+    await button(/^Single-family home/).press('Space');
+    await button('Continue').press('Enter');
+    await button('Back').press('Enter');
+    await page.locator('#tara-bedrooms').waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement.tagName), 'H1');
+    await button('Continue').press('Enter');
+    await button('Back').waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement.tagName), 'H1');
+    await click(/^Recommend the core/);
+    await click(/^Exterior camera coverage/);
+    assert.equal(await button(/^Lighting that/).getAttribute('aria-pressed'), 'true');
+    await check(true);
+    await click('Continue');
+    await page.locator('.tara-cfg-exact summary').click();
+    assert.equal(await page.locator('#tara-scope-exteriorDoors').inputValue(), '3');
+    await click('Increase Door sensors');
+    await check(true, true);
+    await click('Decrease Door sensors');
+    await check(true);
+    await page.locator('#tara-scope-windows').fill('37');
+    await page.locator('#tara-scope-cameraZones').fill('7');
+    await click('Back');
+    await page.locator('#tara-camera-zones').waitFor();
+    await page.goBack();
+    await page.locator('#tara-bedrooms').fill('5');
+    await click(/^Step 3/);
+    await page.locator('.tara-cfg-exact summary').click();
+    assert.equal(await page.locator('#tara-scope-windows').inputValue(), '37');
+    assert.equal(await page.locator('#tara-scope-cameraZones').inputValue(), '7');
+    assert.equal(await page.locator('#tara-scope-rooms').inputValue(), '10');
+    await page.locator('.tara-cfg-exact summary').click();
+    await check(true, true);
+    await click('Change kit');
+    await page.keyboard.press('Escape');
+    assert.equal(await button('Change kit').evaluate(el => el === document.activeElement), true);
+    await click('Change kit');
+    await click(/^AI Kit .*4,999 flat/);
+    await check(false, true);
+    assert.ok(page.url().includes('kit=ai'));
+    await page.goto(origin + '/configurator/?kit=camera');
+    await page.locator('.tara-cfg-scope-summary').waitFor();
+    await check(true, true);
+    await shot('scope');
+    await page.goto(origin + '/configurator/?kit=ai');
+    await click('Open placement map');
+    const dialog = page.getByRole('dialog');
+    await dialog.locator('canvas').first().waitFor();
+    await click('Add first room');
+    await click('Add items');
+    await click('Add camera');
+    assert.ok(await dialog.locator('canvas').first().evaluate(canvas => {
+      const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      return pixels.some((value, index) => index % 4 === 3 && value !== 0);
+    }));
+    await dialog.locator('input[type=file]').evaluate(input => {
+      const canvas = document.createElement('canvas');
+      return new Promise(resolve => canvas.toBlob(blob => {
+        const dt = new DataTransfer();
+        dt.items.add(new File([blob], 'sample.png', {type: 'image/png'}));
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change', {bubbles: true}));
+        resolve();
+      }));
+    });
+    await dialog.getByRole('tab', {name: 'Items'}).click();
+    await button('Remove floor-plan image').waitFor();
+    await dialog.getByText(/Applying cameras switches/).waitFor();
+    await shot('map');
+    await check(false, true);
+    await click('Switch kit & apply counts');
+    await click('Done');
+    await check(true, true);
+    await click('Review my plan');
+    assert.match(await page.locator('.tara-cfg-review-package').innerText(), /\$9,999\*/);
+    await shot('review');
+    await click('Continue to contact');
+    await check(true, true);
+    await shot('contact');
+    await page.fill('[name=name]', 'Private test');
+    await page.fill('[name=email]', 'private@example.invalid');
+    await page.fill('[name=zipCode]', '99999');
+    await click('Finish preview');
+    await page.getByText(/Nothing was sent/).waitFor();
+    await check(true, true);
+    assert.equal(await page.evaluate(() => !!window.dataLayer || !!window.taraClickEvents ||
+      JSON.stringify(localStorage).includes('private@example.invalid')), false);
+    assert.deepEqual(errors, []);
+    console.log(width, 'passed: deep links, edits, Back, camera switch, map, private preview; zero outbound requests');
+    await page.close();
+  }
+} finally {
+  await browser.close();
+}

@@ -16,17 +16,17 @@ export function updateHomepage(source, markup, entry, year) {
     return matches[0];
   };
   const root = one(n => n.tagName === 'div' && attr(n, 'id') === 'root', 'root');
-  const style = one(n => n.tagName === 'link' && attr(n, 'href') === '/assets/main-CHkScHI6.css' &&
+  const style = one(n => n.tagName === 'link' && ['/assets/main-CHkScHI6.css','/assets/tara-home.css'].includes(attr(n, 'href')) &&
     ['preload', 'stylesheet'].includes(attr(n, 'rel')), 'canonical stylesheet');
   const loader = one(n => n.tagName === 'script' &&
     (attr(n, 'data-tara-home-entry') !== undefined || n.childNodes?.some(c => c.value?.includes('window.__loadTaraApp'))), 'homepage loader');
   const edits = [
     [root, `<div id="root" data-tara-render-year="${year}">${markup}</div>`],
-    [style, '<link rel="stylesheet" href="/assets/main-CHkScHI6.css" crossorigin data-tara-app-css="true" />'],
+    [style, '<link rel="stylesheet" href="/assets/tara-home.css" data-tara-app-css="true" />'],
     // Start immediately after parsing without making document load wait for hydration.
     [loader, `<script type="module" data-tara-home-entry>import(${JSON.stringify(entry)});</script>`],
   ].map(([node, replacement]) => ({...node.sourceCodeLocation, replacement}));
-  // Preserve all unrelated bytes, including metadata, analytics, and hero-height caps.
+  // Preserve surrounding metadata, shared navigation and analytics.
   return edits.sort((a, b) => b.startOffset - a.startOffset).reduce((html, edit) =>
     html.slice(0, edit.startOffset) + edit.replacement + html.slice(edit.endOffset), source);
 }

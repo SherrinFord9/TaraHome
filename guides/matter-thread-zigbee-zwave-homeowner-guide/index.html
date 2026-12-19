@@ -1,128 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-  <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-3NPM15GXKZ"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-3NPM15GXKZ');
-    </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Matter vs Thread vs Zigbee vs Z-Wave for Homeowners | Tara Guides</title>
-    <meta name="description" content="A plain-English homeowner guide to Matter, Thread, Zigbee, Z-Wave, Bluetooth, Wi-Fi, MQTT, and smart home protocol choices." />
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://tarahome.ai/guides/matter-thread-zigbee-zwave-homeowner-guide/" />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://tarahome.ai/guides/matter-thread-zigbee-zwave-homeowner-guide/" />
-    <meta property="og:title" content="Matter vs Thread vs Zigbee vs Z-Wave for Homeowners | Tara Guides" />
-    <meta property="og:description" content="A plain-English homeowner guide to Matter, Thread, Zigbee, Z-Wave, Bluetooth, Wi-Fi, MQTT, and smart home protocol choices." />
-    <meta property="og:image" content="https://tarahome.ai/assets/generated/docs/tara-doc-protocol-network.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Matter vs Thread vs Zigbee vs Z-Wave for Homeowners | Tara Guides" />
-    <meta name="twitter:description" content="A plain-English homeowner guide to Matter, Thread, Zigbee, Z-Wave, Bluetooth, Wi-Fi, MQTT, and smart home protocol choices." />
-    <link rel="icon" type="image/svg+xml" href="/assets/logo/tara-star.svg" />
-    <style>
-      :root { color-scheme: light; --ink: #062820; --muted: #4d6258; --paper: #f5eddb; --line: #d7cfb9; --accent: #41a867; --surface: #fffaf0; }
-      * { box-sizing: border-box; }
-      body { background: radial-gradient(circle at 78% 8%, rgba(65, 168, 103, 0.16), transparent 28rem), linear-gradient(180deg, #f8f0de, var(--paper)); color: var(--ink); font-family: Avenir, Inter, ui-sans-serif, system-ui, sans-serif; line-height: 1.5; margin: 0; }
-      a { color: inherit; text-decoration-color: rgba(65, 168, 103, 0.42); text-underline-offset: 0.2em; }
-      nav, main, footer { margin: 0 auto; max-width: 1280px; padding-left: 32px; padding-right: 32px; }
-      nav { align-items: center; border-bottom: 1px solid var(--line); display: flex; gap: 18px; justify-content: space-between; min-height: 76px; }
-      nav div { display: flex; flex-wrap: wrap; gap: 16px; justify-content: flex-end; }
-      nav strong { font-size: 1.15rem; }
-      main { padding-bottom: 56px; padding-top: clamp(32px, 4.8vw, 56px); }
-      .hero { align-items: center; display: grid; gap: clamp(28px, 4.5vw, 64px); grid-template-columns: minmax(0, 0.58fr) minmax(320px, 0.42fr); min-height: clamp(300px, 42vh, 420px); padding-bottom: clamp(28px, 4vw, 44px); }
-      .hero-copy { display: grid; gap: 18px; }
-      .hero-visual { aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 28px; margin: 0 0 8px; overflow: hidden; }
-      .hero-visual img, .article-cover img, .blog-card-image img { display: block; height: 100%; object-fit: cover; width: 100%; }
-      .kicker { color: var(--accent); font-size: 0.88rem; font-weight: 900; letter-spacing: 0.02em; margin: 0 0 14px; text-transform: uppercase; }
-      h1 { font-size: clamp(2.8rem, 4.2vw, 4.55rem); letter-spacing: 0; line-height: 1.02; margin: 0; max-width: 16ch; text-wrap: balance; }
-      h2 { font-size: clamp(1.8rem, 2.8vw, 3rem); line-height: 1; margin: 0 0 16px; text-wrap: balance; }
-      h3 { font-size: 1.35rem; line-height: 1.08; margin: 0 0 8px; }
-      p { color: var(--muted); font-size: 1.08rem; font-weight: 650; margin: 0; max-width: 66ch; }
-      .lede { color: var(--ink); font-size: clamp(1.12rem, 1.38vw, 1.42rem); font-weight: 850; line-height: 1.2; max-width: 31ch; text-wrap: balance; }
-      .grid { display: grid; gap: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 32px; }
-      section.block { border-top: 1px solid var(--line); padding: clamp(30px, 4vw, 48px) 0; }
-      .hero + section.block { padding-top: clamp(30px, 4vw, 48px); }
-      .list { display: grid; gap: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
-      .list li { border-top: 1px solid var(--line); color: var(--ink); font-size: 1.08rem; font-weight: 800; padding: 16px 18px 16px 0; }
-      .card { background: color-mix(in srgb, var(--surface) 84%, transparent); border: 1px solid var(--line); border-radius: 28px; padding: 28px; }
-      .steps { counter-reset: step; display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
-      .steps li { align-items: center; border-top: 1px solid var(--line); counter-increment: step; display: grid; gap: 16px; grid-template-columns: 56px 1fr; min-height: 62px; }
-      .steps li::before { color: var(--accent); content: counter(step, decimal-leading-zero); font-size: 1.55rem; font-weight: 900; }
-      .faq details { border-top: 1px solid var(--line); padding: 18px 0; }
-      .faq summary { cursor: pointer; font-size: 1.2rem; font-weight: 850; }
-      .faq p { margin-top: 10px; }
-      .related { border-bottom: 1px solid var(--line); padding-bottom: clamp(36px, 4.5vw, 54px); }
-      .related h2 { margin-bottom: 24px; }
-      .links { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .links a { align-items: center; background: rgba(255, 250, 240, 0.48); border: 1px solid rgba(65, 168, 103, 0.32); border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42); display: inline-flex; font-size: 1rem; font-weight: 850; justify-content: center; line-height: 1.12; min-height: 64px; padding: 12px 14px; text-align: center; text-decoration: none; width: 100%; }
-      .links a:hover { background: rgba(65, 168, 103, 0.13); border-color: rgba(65, 168, 103, 0.52); }
-      .cta { align-items: center; background: rgba(65, 168, 103, 0.12); border: 1px solid rgba(65, 168, 103, 0.32); border-radius: 999px; display: inline-flex; font-weight: 850; min-height: 44px; padding: 0 16px; text-decoration: none; }
-      .cta { background: var(--accent); color: #061f18; margin-top: 24px; }
-      .blog-list { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .blog-card { align-content: space-between; background: rgba(255, 250, 240, 0.52); border: 1px solid var(--line); border-radius: 22px; display: grid; gap: 18px; min-height: 340px; overflow: hidden; padding: 0; text-decoration: none; }
-      .blog-card:hover { background: rgba(65, 168, 103, 0.1); border-color: rgba(65, 168, 103, 0.42); }
-      .blog-card span, .blog-card > p { padding-left: 24px; padding-right: 24px; }
-      .blog-card > p { padding-bottom: 24px; }
-      .blog-card-image { aspect-ratio: 16 / 9; border-bottom: 1px solid var(--line); margin: 0; overflow: hidden; }
-      .blog-card h2 { font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.05; margin: 0 0 14px; }
-      .blog-card p { font-size: 0.98rem; line-height: 1.35; }
-      .article { max-width: 1160px; padding-top: clamp(28px, 3vw, 42px); }
-      .article .hero { min-height: 0; padding-bottom: clamp(22px, 3vw, 34px); }
-      .article-hero { align-items: end; grid-template-columns: minmax(0, 0.62fr) minmax(300px, 0.38fr); }
-      .article h1 { font-size: clamp(2rem, 2.7vw, 3.2rem); line-height: 1.04; max-width: 1100px; }
-      .article .lede { font-size: clamp(1rem, 1.12vw, 1.16rem); line-height: 1.38; margin-top: 18px; max-width: 760px; }
-      .article-meta { color: var(--accent); display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.86rem; font-weight: 900; margin: 0 0 14px; text-transform: uppercase; }
-      .article-cover { aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 26px; margin: 0; overflow: hidden; }
-      .article-body { border-top: 1px solid var(--line); max-width: 780px; padding-top: clamp(22px, 3vw, 36px); }
-      .article-body h2 { font-size: clamp(1.55rem, 2.1vw, 2.25rem); line-height: 1.08; margin: 44px 0 14px; max-width: 760px; text-wrap: balance; }
-      .article-body h2:first-child { margin-top: 0; }
-      .article-body h3 { font-size: clamp(1.2rem, 1.45vw, 1.5rem); line-height: 1.12; margin: 30px 0 10px; max-width: 760px; text-wrap: balance; }
-      .article-body p, .article-body li { color: var(--ink); font-size: clamp(1rem, 1.05vw, 1.1rem); font-weight: 520; line-height: 1.66; }
-      .article-body p { margin: 0 0 18px; max-width: 760px; }
-      .article-body ul, .article-body ol { margin: 0 0 22px; max-width: 760px; padding-left: 1.35rem; }
-      .article-body li { margin: 0 0 10px; }
-      .article-body code { background: rgba(65, 168, 103, 0.12); border: 1px solid rgba(65, 168, 103, 0.22); border-radius: 6px; padding: 1px 5px; }
-      .article-body a { text-decoration-color: rgba(65, 168, 103, 0.62); }
-      .article-body .inline-figure { background: rgba(255, 250, 240, 0.54); border: 1px solid var(--line); border-radius: 24px; margin: 30px 0 34px; max-width: 860px; overflow: hidden; }
-      .article-body .inline-figure img { aspect-ratio: 16 / 9; background: rgba(65, 168, 103, 0.08); display: block; height: auto; object-fit: cover; width: 100%; }
-      .article-body .inline-figure figcaption { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.92rem; font-weight: 720; line-height: 1.35; padding: 12px 16px; }
-      .article-body .callout { background: rgba(65, 168, 103, 0.08); border: 1px solid rgba(65, 168, 103, 0.25); border-radius: 20px; margin: 24px 0; max-width: 780px; padding: 18px 20px; }
-      .article-body .callout p:last-child { margin-bottom: 0; }
-      .article-body .comparison-table { border: 1px solid var(--line); border-radius: 18px; margin: 24px 0 28px; max-width: 860px; overflow-x: auto; }
-      .article-body table { border-collapse: collapse; min-width: 720px; width: 100%; }
-      .article-body th, .article-body td { border-bottom: 1px solid var(--line); color: var(--ink); font-size: 0.98rem; line-height: 1.35; padding: 14px 16px; text-align: left; vertical-align: top; }
-      .article-body th { background: rgba(65, 168, 103, 0.1); font-weight: 900; }
-      .article-body tr:last-child td { border-bottom: 0; }
-	      .article-body strong { font-weight: 900; }
-	      .article-cta { margin-top: clamp(34px, 5vw, 64px); }
-	      .source-list h2 { max-width: 18ch; }
-	      .source-grid { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 26px; }
-	      .source-grid > div { border-top: 1px solid var(--line); padding-top: 18px; }
-	      .source-grid ul { display: grid; gap: 10px; list-style: none; margin: 14px 0 0; padding: 0; }
-	      .source-grid li { color: var(--muted); font-size: 1.02rem; font-weight: 780; line-height: 1.25; }
-	      .source-grid a { text-decoration-color: rgba(65, 168, 103, 0.55); }
-	      .legal { max-width: 860px; }
-      .legal p, .legal li { color: var(--muted); font-size: 1.06rem; font-weight: 650; }
-      .legal section { border-top: 1px solid var(--line); padding: 24px 0; }
-      .legal ul { margin: 10px 0 0; padding-left: 1.2rem; }
-      footer { color: var(--muted); display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; padding-bottom: 34px; padding-top: 24px; }
-      @media (max-width: 1080px) { .links { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-      @media (max-width: 1080px) { .blog-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-	      @media (max-width: 820px) { nav, main, footer { padding-left: 22px; padding-right: 22px; } .hero, .grid, .list, .article-hero, .source-grid { grid-template-columns: 1fr; } .hero { min-height: 0; } .links { grid-template-columns: repeat(2, minmax(0, 1fr)); } main { padding-top: 44px; } nav { align-items: flex-start; flex-direction: column; padding-bottom: 18px; padding-top: 18px; } h1 { font-size: clamp(2.6rem, 13vw, 4.1rem); } .lede { max-width: 34ch; } .blog-list { grid-template-columns: 1fr; } }
-      @media (max-width: 520px) { nav div { gap: 10px; } nav a { font-size: 0.94rem; } .links { grid-template-columns: 1fr; } .links a { min-height: 56px; } }
-    </style>
-    <script type="application/ld+json">{
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matter, Thread, Zigbee and Z-Wave | Tara Home</title>
+  <meta name="description" content="Two devices can have the same logo and still need different equipment. Check how each device connects and which controls you actually get.">
+  <meta name="referrer" content="no-referrer">
+  <link rel="canonical" href="https://tarahome.ai/guides/matter-thread-zigbee-zwave-homeowner-guide/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://tarahome.ai/guides/matter-thread-zigbee-zwave-homeowner-guide/">
+  <meta property="og:title" content="Matter, Thread, Zigbee and Z-Wave | Tara Home">
+  <meta property="og:description" content="Two devices can have the same logo and still need different equipment. Check how each device connects and which controls you actually get.">
+  <meta property="og:image" content="https://tarahome.ai/assets/images/real/router-1000.webp">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/assets/tara-shell.css">
+  <link rel="stylesheet" href="/assets/walkthrough-guides.css">
+  <script defer src="/assets/tara-shell.js"></script>
+  <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "Matter vs Thread vs Zigbee vs Z-Wave for Homeowners | Tara Guides",
-  "description": "A plain-English homeowner guide to Matter, Thread, Zigbee, Z-Wave, Bluetooth, Wi-Fi, MQTT, and smart home protocol choices.",
-  "dateModified": "2026-06-05",
+  "headline": "Matter, Thread, Zigbee and Z-Wave",
+  "description": "Two devices can have the same logo and still need different equipment. Check how each device connects and which controls you actually get.",
+  "mainEntityOfPage": "https://tarahome.ai/guides/matter-thread-zigbee-zwave-homeowner-guide/",
+  "image": "https://tarahome.ai/assets/images/real/router-1000.webp",
   "datePublished": "2026-06-05",
+  "dateModified": "2026-12-19",
   "author": {
     "@type": "Organization",
     "name": "Tara Home"
@@ -132,67 +35,114 @@
     "name": "Tara Home",
     "url": "https://tarahome.ai/"
   },
-  "mainEntityOfPage": "https://tarahome.ai/guides/matter-thread-zigbee-zwave-homeowner-guide/",
   "citation": [
-    "https://csa-iot.org/all-solutions/matter/",
-    "https://threadgroup.org/What-is-Thread/Overview",
-    "https://www.zigbee2mqtt.io/",
-    "https://www.home-assistant.io/integrations/zwave_js/",
-    "https://www.home-assistant.io/integrations/mqtt/"
+    "https://www.home-assistant.io/integrations/matter/",
+    "https://www.home-assistant.io/integrations/thread/",
+    "https://www.home-assistant.io/integrations/zha/",
+    "https://www.home-assistant.io/integrations/zwave_js/"
   ]
 }</script>
-  </head>
-  <body>
-    <nav>
-      <a href="/"><strong>Tara</strong></a>
-      <div><a href="/">Home</a><a href="/configurator/">Configurator</a><a href="/blog/">Library</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
-    </nav>
-    <main>
-      <header class="hero">
+</head>
+<body class="walk-page" id="top">
+  <div data-tara-header><!--th-start--><header class="th-head"><div class="th-bar"><a href="/" class="th-brand" aria-label="Tara Home"><span class="th-mark" aria-hidden="true"></span>Tara Home</a>
+    <nav aria-label="Main" id="th-links"><a href="/#how-it-works">How it works</a><a href="/#compare">Compare</a><a href="/#pricing">Kits & pricing</a><a href="/guides/">Buying guides</a><a href="/blog/">Library</a><a href="/setup/">Support</a></nav>
+    <a class="th-start" href="/configurator/">Plan my home <span aria-hidden="true">↗</span></a>
+    <button type="button" class="th-open" aria-expanded="false" aria-controls="th-links" aria-label="Open navigation"><span></span><span></span></button>
+  </div></header><!--th-end--></div>
+  <main class="walk" id="main">
+    <div class="walk-width">
+      <div class="walk-hero">
         <div>
-          <p class="kicker">Tara guide</p>
-          <h1>Matter, Thread, Zigbee, Z-Wave, Bluetooth, Wi-Fi, and MQTT should not be homework.</h1>
+          <p class="walk-crumb"><a href="/guides/">Buying guides</a> <span>/</span> Compatibility</p>
+          <h1>Matter, Thread, Zigbee and Z-Wave</h1>
+          <p class="walk-lead">Two devices can have the same logo and still need different equipment. Check how each device connects and which controls you actually get.</p>
         </div>
-        <div class="hero-copy">
-          <figure class="hero-visual">
-            <img src="/assets/generated/docs/tara-doc-protocol-network-1280.webp" srcset="/assets/generated/docs/tara-doc-protocol-network-640.webp 640w, /assets/generated/docs/tara-doc-protocol-network-1280.webp 1280w" sizes="(max-width: 820px) calc(100vw - 44px), (max-width: 1280px) max(320px, calc(40.11vw - 26.88px)), 487px" width="1280" height="720" alt="Matter vs Thread vs Zigbee vs Z-Wave for Homeowners | Tara Guides visual guide image" loading="eager" decoding="async" fetchpriority="high" />
-          </figure>
-          <p class="lede">Protocols matter for reliability, but homeowners should not have to design the network alone.</p>
-          <a class="cta" href="/configurator/">Plan your Tara kit</a>
-        </div>
-      </header>
-	      <section class="block">
-	        <div class="grid">
-	          <article class="card"><h3>Why protocols matter</h3><p>The protocol controls latency, battery life, local reliability, bridges, and compatibility.</p></article><article class="card"><h3>Why there is no single answer</h3><p>Some devices are best on Thread or Zigbee, some need Wi-Fi, and some work better through a bridge.</p></article><article class="card"><h3>How Tara decides</h3><p>Tara confirms protocol choices after the call based on the home, devices, support needs, and local reliability.</p></article>
-	        </div>
-	      </section>
-	      <section class="block source-list">
-        <p class="kicker">Sources</p>
-        <h2>Documentation and further reading</h2>
-        <div class="source-grid">
-          <div>
-            <h3>Official docs</h3>
-            <ul><li><a href="https://csa-iot.org/all-solutions/matter/" target="_blank" rel="noopener noreferrer">Connectivity Standards Alliance Matter overview</a></li><li><a href="https://threadgroup.org/What-is-Thread/Overview" target="_blank" rel="noopener noreferrer">Thread Group overview</a></li><li><a href="https://www.zigbee2mqtt.io/" target="_blank" rel="noopener noreferrer">Zigbee2MQTT documentation</a></li><li><a href="https://www.home-assistant.io/integrations/zwave_js/" target="_blank" rel="noopener noreferrer">Home Assistant Z-Wave integration</a></li><li><a href="https://www.home-assistant.io/integrations/mqtt/" target="_blank" rel="noopener noreferrer">Home Assistant MQTT integration</a></li></ul>
-          </div><div>
-            <h3>Community context</h3>
-            <ul><li><a href="https://www.reddit.com/r/homeassistant/search/?q=Matter%20Thread%20Home%20Assistant&amp;restrict_sr=1" target="_blank" rel="noopener noreferrer">Reddit discussions: Matter and Thread in Home Assistant</a></li></ul>
+        <img class="walk-cover" loading="eager" src="/assets/images/real/router-1000.webp" srcset="/assets/images/real/router-640.webp 640w, /assets/images/real/router-1000.webp 1000w" sizes="(max-width: 740px) 95vw, (max-width: 1240px) 48vw, 600px" width="1000" height="660" alt="A wireless router connected to a home network" decoding="async" fetchpriority="high">
+      </div>
+      <div class="walk-columns">
+        <nav class="walk-outline" aria-label="In this guide">
+          <p class="walk-tag">In this guide</p>
+          <a href="#matter">Read past the Matter logo</a>
+          <a href="#thread">Check the network</a>
+          <a href="#bridge">Keep a working bridge in the plan</a>
+          <a href="#list">Bring the exact model</a>
+        </nav>
+        <article class="walk-text" aria-label="Matter, Thread, Zigbee and Z-Wave">
+          <section id="matter">
+            <h2>Read past the Matter logo</h2>
+            <p>Matter is a shared way for devices and controllers to understand one another. Look for the network named next to it: a Matter light may use Wi-Fi while a small contact sensor may use Thread. Both need a compatible Matter controller.</p>
+          </section>
+          <section id="thread">
+            <h2>Check the network</h2>
+            <dl>
+            <dt>Thread</dt><dd>A Matter-over-Thread device needs a Thread border router to reach the rest of the home network. Check whether a device you already own fills that role.</dd>
+            <dt>Wi-Fi or Ethernet</dt><dd>These Matter devices connect through your home network without a Thread border router. A Wi-Fi label alone does not mean a device supports Matter or local control.</dd>
+            <dt>Zigbee and Z-Wave</dt><dd>Each has its own radio network. Check for a compatible Zigbee coordinator or bridge, or a Z-Wave controller matched to your region. One radio does not automatically support the other.</dd>
+          </dl>
+          </section>
+          <section id="bridge">
+            <h2>Keep a working bridge in the plan</h2>
+            <p>If a bridge already runs your lights, list it alongside the bulbs. Ask which features the bridge exposes to the new system. A working on/off control does not guarantee that a favorite color effect will come across.</p>
+          </section>
+          <section id="list">
+            <h2>Bring the exact model</h2>
+            <p>Write down the model number, the app you use now and one feature you need. Leave pairing codes and account details private. Ask which controller will handle that model and whether the feature works locally.</p>
+          </section>
+          <div class="walk-sources">
+            <h2>Further reading</h2>
+            <p><a href="https://www.home-assistant.io/integrations/matter/">Matter</a> &middot; <a href="https://www.home-assistant.io/integrations/thread/">Thread</a> &middot; <a href="https://www.home-assistant.io/integrations/zha/">Zigbee</a> &middot; <a href="https://www.home-assistant.io/integrations/zwave_js/">Z-Wave</a></p>
           </div>
+        </article>
+      </div>
+    </div>
+    <section class="walk-band">
+      <div class="walk-width walk-pair">
+        <div>
+          <h2>Plan your kit</h2>
+          <p>AI Kit <strong>$4,999 flat</strong> &middot; AI + Camera Kit <strong>$9,999 flat</strong></p>
+          <p>Custom or professional work requires review.</p>
+        </div>
+        <div class="walk-actions">
+          <a class="walk-action" href="/configurator/?kit=ai">Open the planner <span aria-hidden="true">&rarr;</span></a>
+          <a href="/#pricing">Compare kits</a>
+        </div>
+      </div>
+    </section>
+    <div class="walk-width">
+      <section class="walk-library">
+        <h2>Related guides</h2>
+        <div>
+          <a class="walk-row" href="/guides/what-local-smart-home-hub-does/">
+            <img src="/assets/images/real/network-640.webp" srcset="/assets/images/real/network-640.webp 640w, /assets/images/real/network-1000.webp 1000w" sizes="(max-width: 520px) 94px, 160px" width="1000" height="660" alt="" decoding="async" loading="lazy">
+            <div>
+              <h3>What a local smart home hub does</h3>
+              <p>Follow an entry light from a door signal to a local action.</p>
+            </div>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
+          <a class="walk-row" href="/guides/best-smart-home-kit-for-house/">
+            <img src="/assets/images/real/real-living-room-fireplace-900.webp" srcset="/assets/images/real/real-living-room-fireplace-900.webp 900w, /assets/images/real/real-living-room-fireplace-1600.webp 1600w" sizes="(max-width: 520px) 94px, 160px" width="1600" height="1067" alt="" decoding="async" loading="lazy">
+            <div>
+              <h3>How to choose a smart home kit</h3>
+              <p>A room-by-room checklist for comparing the two Tara Home kits.</p>
+            </div>
+            <span aria-hidden="true">&rarr;</span>
+          </a>
         </div>
       </section>
-	      <section class="block card">
-	        <p class="kicker">Next step</p>
-	        <h2>Done setting this up yourself? Let Tara send the whole-home kit.</h2>
-        <p>Our AI agents help with setup, automations, device health, and maintenance so you can spend your time with family instead of debugging smart-home gear.</p>
-        <a class="cta" href="/configurator/">Open the configurator</a>
-      </section>
-      <section class="block related">
-        <p class="kicker">Related pages</p>
-        <div class="links"><a href="/smart-home/">Smart home</a><a href="/smart-home-kit/">Smart home kit</a><a href="/home-automation-kit/">Home automation kit</a><a href="/smart-home-starter-kit/">Starter kit</a><a href="/no-subscription-smart-home/">No subscription smart home</a><a href="/local-smart-home-hub/">Local smart home hub</a><a href="/smart-doorbell-kit/">Smart doorbell kit</a><a href="/smart-thermostat-kit/">Smart thermostat kit</a></div>
-      </section>
-    </main>
-    <footer>
-      <span>Configured smart-home kits from Spokane, Washington.</span>
-      <span>&copy; 2026 Tara Home. All rights reserved.</span>
-    </footer>
-  </body>
+      <div class="walk-pair walk-close">
+        <a class="walk-link" href="/setup/">Owner setup &amp; support <span aria-hidden="true">&rarr;</span></a>
+        <a class="walk-link" href="mailto:hello@tarahome.ai">Ask Tara Home <span aria-hidden="true">&rarr;</span></a>
+      </div>
+    </div>
+  </main>
+  <div data-tara-footer><!--th-start--><footer class="th-foot">
+    <div class="th-foot-inner">
+      <div><a href="/" class="th-brand" aria-label="Tara Home"><span class="th-mark" aria-hidden="true"></span>Tara Home</a><p>Local smart home kits.<br>Planned in Spokane, Washington.</p><a href="mailto:hello@tarahome.ai">hello@tarahome.ai</a></div>
+      <div><strong>Plan</strong><a href="/#pricing">Kits & pricing</a><a href="/configurator/">Home planner</a><a href="/smart-home-kit/">What’s included</a><a href="/smart-home/">Room by room</a><a href="/spokane-smart-home/">Spokane</a><a href="/no-subscription-smart-home/">Local routines</a></div>
+      <div><strong>Explore</strong><a href="/#how-it-works">How it works</a><a href="/#tour">App tour</a><a href="/#compatibility">Device compatibility</a><a href="/#future">Future robotics</a><a href="/blog/">Library</a><a href="/guides/">Buyer guides</a><a href="/tara-assistant/">Tara Assistant</a><a href="/camera-kit/">Camera coverage</a></div>
+      <div><strong>Support</strong><a href="/setup/">Setup center</a><a href="/setup/voice/">Voice setup</a><a href="/#faq">FAQs</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></div>
+    </div><div class="th-base">© 2026 Tara Home<a href="#top" data-up>Back to top ↑</a></div>
+  </footer><!--th-end--></div>
+</body>
 </html>

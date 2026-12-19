@@ -27,12 +27,33 @@ if (( ${#pages[@]} == 0 )); then
 fi
 
 failed=0
+checked_shared=0
 for page in "${pages[@]}"; do
   [[ -f "$page" ]] || continue
 
   if ! grep -Fq '<link rel="preload" as="font" href="/fonts/Avenir_Book.woff2"' "$page"; then
     echo "Typography FAIL: $page does not preload /fonts/Avenir_Book.woff2." >&2
     failed=1
+  fi
+
+  if grep -Fq 'href="/assets/library-design.css"' "$page"; then
+    if ! grep -Fq 'href="/assets/tara-shell.css"' "$page"; then
+      echo "Typography FAIL: $page does not load the Tara font face." >&2
+      failed=1
+    fi
+    if (( ! checked_shared )); then
+      checked_shared=1
+      if ! grep -Fq '@font-face{font-family:Avenir;src:url(/fonts/Avenir_Book.woff2)' assets/tara-shell.css ||
+         ! grep -Fq -- '--th-text:Avenir,Arial,sans-serif' assets/tara-shell.css ||
+         ! grep -Fq 'font: 1.05rem/1.55 var(--th-text' assets/library-design.css ||
+         ! grep -Fq '.library :is(h1,h2,h3,h4) { font: 400 ' assets/library-design.css ||
+         ! grep -Fq '.article-body { font-size: 1.17rem; line-height: 1.72;' assets/library-design.css ||
+         grep -Eq 'font-weight:[[:space:]]*400[[:space:]]+800' assets/tara-shell.css assets/library-design.css; then
+        echo 'Typography FAIL: check shared Avenir face, heading weights and article readability.' >&2
+        failed=1
+      fi
+    fi
+    continue
   fi
 
   if ! grep -Fq "font-family: 'Tara Avenir';" "$page"; then

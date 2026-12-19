@@ -21,7 +21,7 @@ class HeroImages(HTMLParser):
         attrs = dict(attributes)
         if tag == 'figure':
             self.in_hero = 'hero-visual' in attrs.get('class', '').split()
-        if tag == 'img' and self.in_hero:
+        if tag == 'img' and (self.in_hero or attrs.get('class') == 'walk-cover'):
             self.images.append(attrs)
 
     def handle_endtag(self, tag):
@@ -39,7 +39,8 @@ def webp_size(file):
 
 def variants(entry):
     source = Path(entry['source'])
-    return [(source.with_name(f'{source.stem}-{width}.webp'), width)
+    stem = source.stem.removesuffix(f'-{entry["widths"][-1]}') if source.suffix == '.webp' else source.stem
+    return [(source.with_name(f'{stem}-{width}.webp'), width)
             for width in entry['widths']]
 
 
@@ -83,6 +84,7 @@ def check(root, manifest):
             if page in seen:
                 raise ValueError(f'Duplicate page in manifest: {page}')
             seen.add(page)
+            expected['sizes'] = manifest['guideSizes'] if page.startswith('guides/') else manifest['sizes']
             images = HeroImages((root / page / 'index.html').read_text()).images
             if len(images) != 1:
                 raise ValueError(f'{page}: expected one hero image')

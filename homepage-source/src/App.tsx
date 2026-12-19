@@ -1,13 +1,10 @@
-import {useEffect, useState} from 'react';
+import {useEffect} from 'react';
 import {LandingPageReimagined} from './LandingPage';
 import {initSiteAnalytics} from './analytics';
 
-export function App({year}: {year: number}) {
-  const [darkMode, setDarkMode] = useState(false);
-  const [ready, setReady] = useState(false);
+export function App(_props: {year: number}) {
   useEffect(() => {
-    setReady(true);
-    return initSiteAnalytics();
+    if (location.hostname === 'tarahome.ai') return initSiteAnalytics();
   }, []);
-  return <LandingPageReimagined darkMode={darkMode} setDarkMode={setDarkMode} ready={ready} year={year} />;
+  return <LandingPageReimagined />;
 }

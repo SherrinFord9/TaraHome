@@ -97,7 +97,7 @@ function handleClick(event: MouseEvent) {
 }
 
 function handleSubmit(event: SubmitEvent) {
-  if (!(event.target instanceof HTMLFormElement)) return;
+  if (!(event.target instanceof HTMLFormElement) || event.target.closest('[data-analytics-private]')) return;
   const form = event.target;
   trackEvent('site_form_submit', {
     label: form.dataset.analytics || form.id || form.getAttribute('name') || 'form',
