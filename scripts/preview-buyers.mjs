@@ -172,7 +172,7 @@ for (const [slug, page] of Object.entries(pages)) {
         <div>
           <p class="buyer-label">Kit pricing</p>
           <h2>${software ? 'Need hardware too?' : 'Two flat-price kits'}</h2>
-          <p>Device counts guide the layout without changing the price. Both kits are for self-installation. Custom or professional work requires separate review.</p>
+          <p>Both kits are for self-installation. If you change device counts, we’ll confirm pricing before you order. Extra equipment and professional work are quoted separately.</p>
           <p>Sending a plan does not place an order.</p>
           <a href="/#pricing">Full comparison ${arrow}</a>
         </div>

@@ -39,7 +39,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import {trackEvent} from './analytics';
-import {applyMapCounts, clamp, coreGoals, editCount, inferEdits, kitFromQuery, kits, selectKit,
+import {applyMapCounts, clamp, coreGoals, editCount, inferEdits, kitFromQuery, kits, readPlanLink, selectKit,
   summarize, withRecommendation, resetCounts, defaultDoorSensors, defaultCameraZones,
   type CameraCoverage, type GoalId, type HomeType, type Kit, type ScopeDraft, type ScopeKey} from './home-plan';
 import {isProduction, deliverPlan, preparePlanRequest, planRequestCopy, PlanDeliveryError, type PlanRequest, type DeliveryFailure} from './plan-delivery';
@@ -49,6 +49,7 @@ import '../../styles/configurator.css';
 
 type StepId = 'home' | 'goals' | 'scope' | 'review' | 'contact';
 type DraftInput = ScopeDraft & {
+  shared?: boolean;
   notes: string;
   placement: PlacementPlan;
 };
@@ -319,11 +320,19 @@ function StageActions({
   );
 }
 
-export function ConfiguratorPage() {
+export function ConfiguratorPage({planHash = ''}: {planHash?: string}) {
+  const [pendingHash, setPendingHash] = useState(planHash);
+  const incoming = useMemo(() => readPlanLink(pendingHash, initialDraft), [pendingHash]);
+  const sharedPlan = incoming && summarize(incoming);
+  const planDialog = useRef<HTMLDialogElement>(null);
+  const dismissPlan = () => {
+    planDialog.current?.close();
+    setPendingHash('');
+  };
   const [storedPlan] = useState(readStoredPlan);
   const [draft, setDraft] = useState<DraftInput>(() => {
     const current = storedPlan?.draft ?? initialDraft;
-    const linkedKit = kitFromQuery(location.search);
+    const linkedKit = planHash ? null : kitFromQuery(location.search);
     return linkedKit ? selectKit(current, linkedKit) : current;
   });
   const [step, setStep] = useState<StepId>(storedPlan?.step || 'home');
@@ -360,6 +369,22 @@ export function ConfiguratorPage() {
   const locked = submitStatus === 'submitting' || submitStatus === 'success';
   const didTrackView = useRef(false);
   const stepIndex = steps.findIndex((item) => item.id === step);
+
+  useEffect(() => {
+    // A second link in the same tab changes only the fragment, without remounting React.
+    const onHash = () => {
+      const hash = location.hash;
+      if (!hash.startsWith('#plan=')) return;
+      history.replaceState(history.state, '', location.pathname + location.search);
+      setPendingHash(hash);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  useEffect(() => {
+    if (pendingHash && submitStatus !== 'submitting') planDialog.current?.showModal();
+  }, [pendingHash, submitStatus]);
 
   const plan = useMemo(() => {
     const summary = summarize(draft);
@@ -574,6 +599,7 @@ export function ConfiguratorPage() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submittingRef.current || finished) return;
+    if (draft.shared && !new FormData(event.currentTarget).has('approvePlan')) return;
     if (preview) {
       setSubmitStatus('preview');
       return;
@@ -851,6 +877,10 @@ export function ConfiguratorPage() {
                     <label><span>Phone <small>Optional</small></span><input name="phone" type="tel" autoComplete="tel" value={contact.phone} onChange={(event) => updateContact('phone', event.target.value)} /></label>
                   </div>
                   <label className="tara-cfg-message"><span>Anything Tara should know? <small>Optional</small></span><textarea name="message" value={contact.message} onChange={(event) => updateContact('message', event.target.value)} placeholder="Timing, existing devices, install questions, or what you want the home to handle first." /></label>
+                  {draft.shared && <label className="tara-cfg-approval">
+                    <input type="checkbox" name="approvePlan" required autoComplete="off" />
+                    <span>{preview ? 'I reviewed this sample plan.' : 'I reviewed this plan and want Tara Home to contact me about a quote.'}</span>
+                  </label>}
                   <input className="tara-cfg-honeypot" name="_gotcha" tabIndex={-1} autoComplete="off" aria-hidden="true" />
                   <div className="tara-cfg-contact-trust">
                     <Check aria-hidden="true" /><span>No checkout or commitment. Read the <a href="/privacy/">Privacy Policy</a>.</span>
@@ -919,6 +949,35 @@ export function ConfiguratorPage() {
             </div>
           </aside>
         </div>
+        {pendingHash && <dialog ref={planDialog} className="tara-cfg-kits" aria-labelledby="shared-heading" onCancel={dismissPlan}>
+          <div>
+            <h2 id="shared-heading">{incoming ? 'Open shared plan?' : 'Invalid plan link'}</h2>
+            <button type="button" aria-label="Close shared plan" onClick={dismissPlan}><X /></button>
+          </div>
+          {incoming?.homeType && sharedPlan ? <>
+            <p>{homeTypeLabels[incoming.homeType]} · {incoming.bedrooms} bedrooms · {incoming.levels} {incoming.levels === 1 ? 'level' : 'levels'}</p>
+            <p>{sharedPlan.packageName} · {usdFormatter.format(sharedPlan.estimatedPrice)}{sharedPlan.countsChanged ? '* (quantities need review)' : ''}</p>
+            <p>{draft.homeType && !finished && <strong>Opening replaces your current draft, including unsent contact details. </strong>}You can change the details before requesting a quote. Opening a plan sends nothing.</p>
+            <footer className="tara-cfg-stage-actions">
+              <button type="button" className="tara-cfg-button tara-cfg-button--quiet" onClick={dismissPlan}>Cancel</button>
+              <button type="button" className="tara-cfg-button tara-cfg-button--primary" onClick={() => {
+                dismissPlan();
+                requestRef.current = undefined;
+                setRequestRecord(undefined);
+                setProviderSubmissionId(undefined);
+                setSubmitStatus('idle');
+                setContact(initialContact);
+                setPlannerOpen(false);
+                setResetArmed(false);
+                kitDialog.current?.close();
+                setDraft({...initialDraft, ...incoming, shared: true});
+                setStep('review');
+                setFurthestStep(3);
+                setShowRestored(false);
+              }}>{draft.homeType && !finished ? 'Replace draft' : 'Review plan'} <ArrowRight aria-hidden="true" /></button>
+            </footer>
+          </> : <p>This link has missing or unsupported details. Your draft is unchanged. Close this message to use the planner.</p>}
+        </dialog>}
         <dialog ref={kitDialog} className="tara-cfg-kits" aria-labelledby="kit-heading">
           <div>
             <h2 id="kit-heading">Choose your kit</h2>

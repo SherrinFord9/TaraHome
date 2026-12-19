@@ -29,6 +29,48 @@ export function kitFromQuery(search: string): Kit | null {
   return key === 'ai' || key === 'camera' ? key : null;
 }
 
+export const planLink = {
+  version: '1',
+  required: ['plan', 'kit', 'home', 'bedrooms', 'levels'],
+  kit: Object.keys(kits),
+  home: ['apartment', 'townhouse', 'single-family', 'other'],
+  goals: [...coreGoals, 'voice', 'existing'],
+  integers: {
+    bedrooms: [0, 30], levels: [1, 8], rooms: [1, 80], exteriorDoors: [1, 40],
+    windows: [0, 180], smartLights: [0, 240], thermostats: [0, 12], doorbells: [0, 8],
+    presenceZones: [0, 80], cameraZones: [1, 40],
+  },
+} as const;
+
+// Fragments describe scope only. Never deserialize a draft, price, contact or consent.
+export function readPlanLink(hash: string, blank: ScopeDraft): ScopeDraft | null {
+  if (!hash.startsWith('#plan=') || hash.length > 512) return null;
+  const params = new URLSearchParams(hash.slice(1));
+  if (planLink.required.some(key => !params.has(key)) || params.get('plan') !== planLink.version) return null;
+  const kit = kitFromQuery(hash.slice(1));
+  const homeType = planLink.home.find(id => id === params.get('home'));
+  if (!kit || !homeType || (kit !== 'camera' && params.has('cameraZones'))) return null;
+  const goals: GoalId[] = [];
+  for (const item of params.has('goals') ? params.get('goals')!.split(',') : []) {
+    const goal = planLink.goals.find(id => id === item);
+    if (!goal || goals.includes(goal)) return null;
+    goals.push(goal);
+  }
+  let draft = selectKit<ScopeDraft>({...blank, homeType, planMode: goals.length ? 'selected' : 'guided', goals}, kit);
+  for (const [key, value] of params) {
+    if (params.getAll(key).length !== 1) return null;
+    if (['plan', 'kit', 'home', 'goals'].includes(key)) continue;
+    if (!Object.hasOwn(planLink.integers, key) || !/^(0|[1-9][0-9]*)$/.test(value)) return null;
+    const field = key as keyof typeof planLink.integers;
+    const [min, max] = planLink.integers[field];
+    const count = Number(value);
+    if (count < min || count > max) return null;
+    if (field === 'bedrooms' || field === 'levels') draft[field] = count;
+    else draft = editCount(draft, field, count);
+  }
+  return withRecommendation(draft);
+}
+
 export function kitFor(draft: ScopeDraft): Kit {
   return draft.cameraCoverage === 'none' ? 'ai' : 'camera';
 }

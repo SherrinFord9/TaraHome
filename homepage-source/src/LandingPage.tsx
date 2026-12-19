@@ -158,6 +158,7 @@ function Comparison(){
         </article>
       </div>
     </div>
+    <a className="line-link" href="/compare/">Compare all four alternatives <ArrowRight/></a>
   </section>
 }
 

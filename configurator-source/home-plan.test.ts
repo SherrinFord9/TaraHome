@@ -2,13 +2,38 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {
   applyMapCounts, editCount, inferEdits, kitFromQuery, selectKit, summarize,
-  withRecommendation, resetCounts, type ScopeDraft,
+  withRecommendation, resetCounts, readPlanLink, type ScopeDraft,
 } from './app/components/home-plan.ts';
 
 const home = withRecommendation<ScopeDraft>({
   homeType: 'single-family', bedrooms: 3, levels: 2, goals: [], planMode: 'guided',
   rooms: 0, exteriorDoors: 0, windows: 0, smartLights: 0, thermostats: 0, doorbells: 0,
   presenceZones: 0, edits: {}, cameraCoverage: 'none', cameraZones: 0,
+});
+
+const sample = '#plan=1&kit=ai&home=single-family&bedrooms=4&levels=2';
+test('shared scope uses the normal planner with automatic counts and reviewed overrides', () => {
+  const draft = readPlanLink(sample, home)!;
+  assert.deepEqual(draft, withRecommendation({...home, bedrooms: 4}));
+  assert.equal(summarize(draft).estimatedPrice, 4999);
+  const custom = readPlanLink(sample.replace('kit=ai', 'kit=camera') + '&goals=voice,existing&exteriorDoors=4&cameraZones=5', home)!;
+  assert.equal(summarize(custom).estimatedPrice, 9999);
+  assert.deepEqual(summarize(custom).effectiveGoals, ['voice', 'existing']);
+  assert.equal(summarize(custom).countsChanged, true);
+  assert.equal(custom.exteriorDoors, 4);
+  assert.equal(custom.cameraZones, 5);
+  assert.equal(home.bedrooms, 3);
+});
+
+test('shared scope rejects untrusted or ambiguous fields instead of silently accepting a partial plan', () => {
+  for (const tail of ['price=1', 'send=true', 'approved=1', 'name=test', 'notes=hi', 'kit=camera', 'cameraZones=2',
+    'constructor=1', 'goals=voice,voice', 'goals=bad', 'windows=181', 'rooms=-2', 'rooms=1.2', 'rooms=1e2', 'rooms=']) {
+    assert.equal(readPlanLink(sample + '&' + tail, home), null, tail);
+  }
+  for (const bad of ['#plan=1', sample.replace('plan=1', 'plan=2'), sample.replace('levels=2', 'levels=0'),
+    sample.replace('single-family', 'office'), sample.replace('kit=ai', 'kit=basic')]) {
+    assert.equal(readPlanLink(bad, home), null);
+  }
 });
 
 test('three door sensors by default, with a review flag only for changed device quantities', () => {
