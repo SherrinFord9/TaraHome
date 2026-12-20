@@ -27,7 +27,8 @@ try {
     });
     assert.equal(ratios.length,2);
     assert.equal(ratios[0],ratios[1]);
-    if(await page.locator('.walk-play').isVisible())await tap('.walk-play');
+    assert(await page.locator('.walk-pager').isVisible());
+    assert(await page.locator('.walk-track').evaluate(el=>el.offsetHeight===el.firstElementChild.offsetHeight));
     const cdp=await page.context().newCDPSession(page);
     const swipe=async(x,y,dx,dy)=>{
       const send=(type,t)=>cdp.send('Input.dispatchTouchEvent',{type,
@@ -42,6 +43,10 @@ try {
     await swipe(width/2-70,y,140,3);
     await page.locator('.walk-stage[data-stop="0"]').waitFor();
     await page.waitForFunction(()=>scrollY===0);
+    await tap('.walk-pager button:last-child');
+    await page.locator('.walk-stage[data-stop="1"]').waitFor();
+    await tap('.walk-pager button:first-child');
+    await page.locator('.walk-stage[data-stop="0"]').waitFor();
     if(width===390){
       await tap('.watch-link');
       await page.waitForFunction(()=>document.querySelector('video').currentTime>.1);
@@ -50,13 +55,29 @@ try {
       await page.waitForFunction(()=>scrollY>50);
     }
     await page.goto(host.origin+'/#tour');
-    await tap('.demo-nav button:last-of-type');
-    await tap('[aria-controls="view-energy"]');
+    const picker=page.getByLabel('Explore screens');
+    await tap('#view-overview .demo-switch');
+    await picker.selectOption('scenes');
+    await page.locator('#view-scenes').getByRole('button',{name:'Movie night'}).tap();
+    await picker.selectOption('energy');
     await fits();
     assert(await page.locator('#view-energy .demo-panel').evaluate(el=>el.scrollHeight<=el.clientHeight+1));
+    for(const id of ['security','rooms','life','overview']){
+      await picker.selectOption(id);
+      await page.locator('#view-'+id+'.selected').waitFor();
+      await fits();
+    }
+    const brightness=page.locator('#view-overview').getByLabel('Brightness');
+    assert.equal(await brightness.inputValue(),'10');
+    await tap('.demo-reset button');
+    assert.equal(await brightness.inputValue(),'75');
     if(width<=730){
-      await tap('.kit-jumps a[href="#camera-kit"]');
-      assert.equal(new URL(page.url()).hash,'#camera-kit');
+      const kits=page.locator('.kit-options article');
+      const [ai,camera]=await kits.evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect()));
+      assert(Math.abs(ai.top-camera.top)<2 && ai.right<camera.left);
+      await tap('.kit-specs summary');
+      assert.match(await page.locator('.kit-specs').innerText(),/16 GB RAM/);
+      await tap('.kit-specs summary');
       await tap('#camera-kit .home-cta');
       const price=page.locator('.tara-cfg-preview-price strong');
       assert.equal(await price.innerText(),'$9,999');

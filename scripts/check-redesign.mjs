@@ -27,25 +27,32 @@ try {
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('.th-open').getAttribute('aria-expanded'),'false');
     }
-    for(const name of ['Good night','Morning','Coming home']){
+    const compact=width<=730;
+    if(!compact) for(const name of ['Good night','Morning','Coming home']){
       await page.locator('.scene-picks').getByRole('button',{name,exact:true}).click();
       await page.waitForFunction(()=>document.querySelector('.home-photo').naturalWidth>0);
     }
     const originalUrl = page.url();
     assert.equal(videoRequests,0);
-    const sketch=await page.locator('.watch-sketch').boundingBox();
-    const bar=await page.locator('.scene-bar').boundingBox();
-    assert(sketch.x>=0 && sketch.x+sketch.width<=width && sketch.y+sketch.height<bar.y);
-    const alignment=await page.locator('.watch-link').evaluate(el=>{
-      const icon=el.querySelector('.watch-icon').getBoundingClientRect();
-      const arrow=[...el.querySelectorAll('.watch-sketch>path')].find(path=>path.getBoundingClientRect().width);
-      // The tip is the uppermost vertex, not the end of the arrowhead stroke.
-      const tip=Array.from({length:201},(_,i)=>arrow.getPointAtLength(arrow.getTotalLength()*i/200))
-        .reduce((top,p)=>p.y<top.y?p:top).matrixTransform(arrow.getScreenCTM());
-      return [tip.x-icon.left-icon.width/2,tip.y-icon.bottom];
-    });
-    assert(Math.abs(alignment[0])<1 && alignment[1]>0 && alignment[1]<7,JSON.stringify(alignment));
-    await click('.watch-sketch');
+    if(compact){
+      assert(!await page.locator('.watch-sketch').isVisible());
+      assert(!await page.locator('.home-intro .home-cta').isVisible());
+      await click('.watch-link');
+    }else{
+      const sketch=await page.locator('.watch-sketch').boundingBox();
+      const bar=await page.locator('.scene-bar').boundingBox();
+      assert(sketch.x>=0 && sketch.x+sketch.width<=width && sketch.y+sketch.height<bar.y);
+      const alignment=await page.locator('.watch-link').evaluate(el=>{
+        const icon=el.querySelector('.watch-icon').getBoundingClientRect();
+        const arrow=[...el.querySelectorAll('.watch-sketch>path')].find(path=>path.getBoundingClientRect().width);
+        // The tip is the uppermost vertex, not the end of the arrowhead stroke.
+        const tip=Array.from({length:201},(_,i)=>arrow.getPointAtLength(arrow.getTotalLength()*i/200))
+          .reduce((top,p)=>p.y<top.y?p:top).matrixTransform(arrow.getScreenCTM());
+        return [tip.x-icon.left-icon.width/2,tip.y-icon.bottom];
+      });
+      assert(Math.abs(alignment[0])<1 && alignment[1]>0 && alignment[1]<7,JSON.stringify(alignment));
+      await click('.watch-sketch');
+    }
     const movie = page.locator('.home-film video');
     await page.waitForFunction(()=>document.querySelector('video').currentTime>.1);
     assert.equal(page.url(),originalUrl);
@@ -117,7 +124,7 @@ try {
     if(width===320) assert.equal(await page.evaluate(()=>document.getAnimations().length),0);
     const walk=page.locator('.walk-track');
     const stops=walk.locator('.walk-stops button');
-    const manual=width===320;
+    const manual=compact;
     assert.equal(await stops.count(),6);
     assert.equal(await walk.locator('.walk-play').isVisible(),!manual);
     if(!manual) await click('.walk-play');
@@ -143,7 +150,9 @@ try {
       }
     }
     for(const index of [1,2,3,4,5,0]){
-      if(manual||index===3||index===0) await stops.nth(index).click();
+      if(compact){
+        for(let n=0;n<(index===0?5:1);n++)await click(index===0?'.walk-pager button:first-child':'.walk-pager button:last-child');
+      }else if(index===3||index===0) await stops.nth(index).click();
       else await walk.evaluate((el,i)=>{
         const stage=el.firstElementChild;
         window.scrollTo(0,el.offsetTop-parseFloat(getComputedStyle(stage).top)+(el.offsetHeight-stage.offsetHeight)*i/5);
@@ -168,7 +177,7 @@ try {
         await page.evaluate(()=>window.scrollTo(0,0));
       }
     }
-    if(!manual) await click('.walk-skip');
+    await click(compact?'.walk-pager a':'.walk-skip');
     const next=()=>click('.routine-body button.home-cta');
     await next();
     await page.locator('.routine-body select').selectOption('90');
@@ -193,7 +202,8 @@ try {
     assert.equal(new URL(page.url()).hash,'#compare');
     assert.deepEqual(await page.locator('#compare h3').allTextContents(),['Tara Home','Amazon Alexa','Google Home']);
     await click('#compare a[href="#tour"]');
-    assert(await page.locator('.app-sketch').evaluate(el=>{
+    if(compact) assert(await page.getByLabel('Explore screens').isVisible());
+    else assert(await page.locator('.app-sketch').evaluate(el=>{
       const arrow=el.lastElementChild;
       const tip=new DOMPoint(285,78).matrixTransform(arrow.getScreenCTM());
       const phone=[...document.querySelectorAll('.app-views .demo-phone')].find(el=>el.offsetWidth).getBoundingClientRect();
@@ -202,8 +212,12 @@ try {
       return tip.x>phone.left && tip.x<phone.right && phone.top-tip.y>0 && phone.top-tip.y<15 &&
         (label.top>=controls.bottom||label.right<controls.left);
     }));
+    const show=async id=>{
+      if(compact) await page.getByLabel('Explore screens').selectOption(id);
+      else if(width<=960) await click('[aria-controls="view-'+id+'"]');
+    };
     for(const id of ['life','rooms','overview']){
-      if(width<=960) await click('[aria-controls="view-'+id+'"]');
+      await show(id);
       const trigger=page.locator('#view-'+id+' .phone-view');
       await trigger.click();
       await page.waitForFunction(id=>{
@@ -215,9 +229,6 @@ try {
       await click('[aria-label="Close screenshot"]');
       assert(await trigger.evaluate(el=>document.activeElement===el));
     }
-    const show=async id=>{
-      if(width<=960) await click('[aria-controls="view-'+id+'"]');
-    };
     const home=page.locator('#view-overview'),life=page.locator('#view-life'),music=page.locator('#view-rooms');
     const brightness=home.getByLabel('Brightness');
     await home.getByText('Good night').click();
@@ -263,7 +274,8 @@ try {
     assert(await music.locator('audio').evaluate(a=>a.muted));
     await music.getByLabel('Pause music').click();
     const demo=page.locator('#tour');
-    await demo.getByText('Devices & scenes').click();
+    if(compact) await show('scenes');
+    else await demo.getByText('Devices & scenes').click();
     const scenes=demo.locator('#view-scenes'), energy=demo.locator('#view-energy'), security=demo.locator('#view-security');
     await scenes.getByText('Movie night').click();
     assert.equal(await brightness.inputValue(),'10');
@@ -331,7 +343,8 @@ try {
     assert(await security.getByText('2 sensors open').isVisible());
     await security.getByLabel('Acknowledge battery alert').click();
     assert(await security.getByText('Battery alert acknowledged').isVisible());
-    await demo.getByText('Daily life').click();
+    if(compact) await show('overview');
+    else await demo.getByText('Daily life').click();
     assert.equal(await brightness.inputValue(),'10');
     await click('.demo-reset button');
     assert.equal(await brightness.inputValue(),'75');
@@ -375,7 +388,8 @@ try {
       const pick=robot.getByRole('button',{name,exact:true});
       await pick.click();
       assert.equal(await pick.getAttribute('aria-pressed'),'true');
-      assert((await robot.getByRole('list').innerText()).includes(trigger));
+      const prompt=compact?{'Laundry':'Dryer stops','Movie night':'movie night','Guests':'Guests at 6'}[name]:trigger;
+      assert((await robot.getByRole('list').innerText()).includes(prompt));
       assert((await robot.locator('figcaption').innerText()).startsWith(item));
       assert.equal(await robot.evaluate(el=>el.offsetHeight),sceneHeight);
       routes.add(await robot.locator('.route-line').getAttribute('d'));

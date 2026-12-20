@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useRef, useState, type ReactNode} from 'react';
+import {PhotoNote} from './PhotoNote';
 import {
-  ArrowRight, ArrowDown, ArrowUpRight, Cctv, DoorOpen, House, Lightbulb,
+  ArrowLeft, ArrowRight, ArrowDown, ArrowUpRight, Cctv, DoorOpen, House, Lightbulb,
   Moon, Pause, Play, Server, Speaker, Sun, Tablet, ThermometerSun
 } from 'lucide-react';
 
@@ -12,11 +13,11 @@ const scenes = [
 ];
 const stops = [
   {name:'Home', icon:House},
-  {name:'Front door', icon:Cctv, title:'Who’s at the door?', copy:'Check the porch camera right from your phone.', link:'Camera kit', href:'/camera-kit/'},
-  {name:'Lights', icon:Lightbulb, title:'A little light on arrival.', copy:'Open the door after sunset. The living room lights up.', link:'Try a routine', href:'#how-it-works'},
-  {name:'Tara Life', icon:Tablet, title:'What’s for dinner?', copy:'Pick a recipe on the tablet. Take the shopping list with you.', link:'Explore the app', href:'#tour', screen:1},
-  {name:'Music', icon:Speaker, title:'One song, multiple rooms.', copy:'Group compatible speakers throughout your home in Music Assistant.', link:'See the controls', href:'#tour', screen:2},
-  {name:'Local AI', icon:Server, title:'Your AI lives here.', copy:'This mini PC runs Tara at home. Local routines keep working without internet.', link:'Inside the kit', href:'#devices'}
+  {name:'Front door', icon:Cctv, title:'Who’s at the door?', brief:'See the porch from your phone.', copy:'Check the porch camera right from your phone.', link:'Camera kit', href:'/camera-kit/'},
+  {name:'Lights', icon:Lightbulb, title:'A little light on arrival.', brief:'Open the door. Lights on.', copy:'Open the door after sunset. The living room lights up.', link:'Try a routine', href:'#how-it-works'},
+  {name:'Tara Life', icon:Tablet, title:'What’s for dinner?', brief:'One recipe. A shared shopping list.', copy:'Pick a recipe on the tablet. Take the shopping list with you.', link:'Explore the app', href:'#tour', screen:1},
+  {name:'Music', icon:Speaker, title:'One song, multiple rooms.', brief:'Group compatible speakers in Music Assistant.', copy:'Group compatible speakers throughout your home in Music Assistant.', link:'See the controls', href:'#tour', screen:2},
+  {name:'Local AI', icon:Server, title:'Your AI lives here.', brief:'Local routines work offline.', copy:'This mini PC runs Tara at home. Local routines keep working without internet.', link:'Inside the kit', href:'#devices'}
 ];
 const last=stops.length-1;
 const idleDelay=7000;
@@ -182,6 +183,7 @@ export function HomeWalk({children,showScreen}:{children:ReactNode;showScreen:(i
             <img className={'home-photo '+scene.image} src={real+scene.image+'-1800.webp'}
               srcSet={real+scene.image+'-900.webp 900w, '+real+scene.image+'-1800.webp 1800w'} sizes="100vw" alt={scene.alt} fetchPriority="high"/>
           </picture>
+          {preset===0&&<PhotoNote at="arrival" text="Welcome home"/>}
         </div>
         <div data-layer="" className="walk-image porch" aria-hidden="true">
           <img src={real+'outside-1000.webp'} alt="" fetchPriority="low"/>
@@ -207,17 +209,17 @@ export function HomeWalk({children,showScreen}:{children:ReactNode;showScreen:(i
         </div>
         <div data-caption="" className="home-intro" aria-hidden={active!==0}>
           <h1 id="th-title">A smart home kit<br/>that learns <em>your<br/> routines.</em></h1>
-          <p>Keep your <a href="#compatibility">compatible devices</a>.<br/><strong>No new cables in your walls.</strong></p>
+          <p>Keep your <a href="#compatibility">compatible devices</a>.<br/><strong className="wide-copy">No new cables in your walls.</strong><strong className="phone-only">No new cables.</strong></p>
           <div className="home-actions">
             <a href="/configurator/" className="home-cta lime">Plan my home <ArrowRight/></a>
             {children}
           </div>
         </div>
-        {stops.slice(1).map(({name,title,copy,link,href,screen,icon:Icon},i)=>
+        {stops.slice(1).map(({name,title,copy,brief,link,href,screen,icon:Icon},i)=>
           <div key={name} data-caption="" className={'walk-copy stop-'+(i+1)} aria-hidden={active!==i+1}>
             <span className="walk-place"><Icon size={21}/>{name}</span>
             <h2>{title}</h2>
-            <p>{copy}</p>
+            <p><span className="wide-copy">{copy}</span><span className="phone-only">{brief}</span></p>
             <a className="line-link" href={href} onClick={()=>{if(screen!=null)showScreen(screen)}}>{link}<ArrowUpRight/></a>
           </div>
         )}
@@ -239,6 +241,14 @@ export function HomeWalk({children,showScreen}:{children:ReactNode;showScreen:(i
             aria-current={active===i?'step':undefined} onClick={()=>jump(i)}><Icon size={21}/><span>{name}</span></button>)}
         </div>
         <a href="#how-it-works" className="walk-skip">{active===last?'Try a routine':'Skip tour'} <ArrowDown size={17}/></a>
+        <div className="walk-pager">
+          {active===0
+            ? <a href="#how-it-works">Skip tour <ArrowDown size={16}/></a>
+            : <button type="button" onClick={()=>jump(active-1)}><ArrowLeft size={18}/>{stops[active-1].name}</button>}
+          {active===last
+            ? <a href="#how-it-works">Try a routine <ArrowDown size={18}/></a>
+            : <button type="button" onClick={()=>jump(active+1)}>{stops[active+1].name}<ArrowRight size={19}/></button>}
+        </div>
       </nav>
     </div>
   </section>

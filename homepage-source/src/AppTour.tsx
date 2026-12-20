@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {deviceViews, EnergyPanel, ScenePanel, SecurityPanel, useHousehold, type Household} from './DeviceTour';
 import {
-  ArrowLeft, ArrowRight, BellRing, Check, CheckCircle2, ChefHat, Circle, House,
+  ArrowLeft, ArrowRight, BellRing, Check, CheckCircle2, ChefHat, ChevronDown, Circle, House,
   Lightbulb, ListChecks, Luggage, Maximize2, Minus, Moon, Music2, Pause, Play,
   Plus, RotateCcw, ShoppingCart, SkipBack, SkipForward, Speaker, Sun,
   ThermometerSun, Trash2, Volume2, VolumeX, X
@@ -310,7 +310,16 @@ export function AppTour(props:Selection){
       <div><span className="home-label">Inside the app</span><h2 id="tour-title">One app. <em>Every room.</em></h2></div>
       <div className="demo-reset">
         <span>Sample household</span>
-        <button type="button" onClick={()=>{props.select(0);reset(version+1)}}><RotateCcw size={17}/>Reset demo</button>
+        <label className="demo-picker">
+          Explore screens <ChevronDown size={19}/>
+          <select aria-label="Explore screens" value={allViews[props.selected].file}
+            onChange={e=>props.select(e.currentTarget.selectedIndex)}>
+            {allViews.map(({file,title})=><option value={file} key={file}>{title}</option>)}
+          </select>
+        </label>
+        <button type="button" aria-label="Reset demo" onClick={()=>{props.select(0);reset(version+1)}}>
+          <RotateCcw size={17}/>Reset<span>demo</span>
+        </button>
       </div>
     </div>
     <Screens key={version} {...props}/>

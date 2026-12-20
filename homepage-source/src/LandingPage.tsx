@@ -1,17 +1,19 @@
 import {useEffect, useRef, useState} from 'react';
 import {
-  ArrowRight, ArrowUpRight, ArrowDown, Check, Plus, X,
+  ArrowRight, ArrowUpRight, Check, Plus, X,
   Play, Lightbulb, DoorOpen, ShieldCheck,
   BellRing, Server, Camera, RotateCcw, PackageOpen, PanelsTopLeft, Smartphone,
   Thermometer, ScanLine, AppWindow, Activity, Radio, Mic, Cpu, ScanEye, Wrench,
   Tv, Speaker, Blinds, LockKeyhole, Bot, Droplets, Plug, Fan, Warehouse, AirVent,
-  CalendarDays, WashingMachine
+  CalendarDays, WashingMachine, Moon, Home, Clock, Cable, Wifi
 } from 'lucide-react';
 
 import {HomeWalk} from './HomeWalk';
 import {AppTour} from './AppTour';
+import {PhotoNote} from './PhotoNote';
 
 const photography = '/assets/images/real/';
+const products = '/assets/generated/product-gallery/';
 const films = [
   {title:'Home tour', file:'tara-next-decade'},
   {title:'Lighting demo', file:'tara-in-action'}
@@ -109,19 +111,28 @@ function Routine() {
   return <section id="how-it-works" className="home-band routine">
     <div className="home-heading" id="features">
       <div><span className="home-label">How it works</span><h2>Your habits, <em>automated.</em></h2></div>
-      <p>Tara builds routines from your habits and asks before starting or updating them. Want a change? Just ask out loud.</p>
+      <p className="wide-copy">Tara builds routines from your habits and asks before starting or updating them. Want a change? Just ask out loud.</p>
     </div>
     <div className="routine-grid">
       <div className="demo-scene" data-lights={lightsOn?'on':'off'}>
         <img loading="lazy" width="1000" height="660" src={photography+'cottage-1000.webp'} alt={'The two porch lights are '+(lightsOn?'on':'off')+' at dusk'}/>
         <img className="porch-off" loading="lazy" width="1000" height="660" src={photography+'cottage-off-1000.webp'} alt=""/>
         <span className="demo-label">Interactive example</span>
+        <PhotoNote at="porch" text={lightsOn?'Lights on':'Lights off'}/>
         {phase===2 && <time className="porch-timer" dateTime={'PT'+remaining+'S'}>{remaining}s</time>}
         <div className="event" key={phase} aria-live="polite"><Icon/><div><strong>{step.event}</strong><span>{step.detail}</span></div></div>
       </div>
       <div className="routine-body">
         <div className="steps" aria-hidden="true">{[0,1,2,3].map(i=><i key={i} className={phase>=i && phase<4?'filled':''}/>)}</div>
-        <div aria-live="polite"><h3>{step.title}</h3><p>{step.copy}</p></div>
+        <div aria-live="polite">
+          <h3>{step.title}</h3>
+          <p className={phase<3?'wide-copy':''}>{step.copy}</p>
+          {phase<3&&<p className="phone-only">{[
+            'Tara noticed you switch on both lights when you get home.',
+            'Turn on both lights when the garage opens after sunset?',
+            'The lights switch off automatically.'
+          ][phase]}</p>}
+        </div>
         {phase===1 && <label>Turn lights off after
           <select value={seconds} onChange={e=>setSeconds(Number(e.target.value))}>
             {[30,59,90,120].map(s=><option value={s} key={s}>{s} seconds</option>)}
@@ -143,71 +154,79 @@ function Comparison(){
       <div><span className="home-label">Compare assistants</span>
         <h2 id="compare-title">Lights out <em>at bedtime.</em></h2></div>
     </div>
+    <div className="phone-only bedtime-photo">
+      <img src={photography+'lamp-1000.webp'} alt="A lamp and speaker on a shelf" loading="lazy" width="1000" height="660"/>
+      <PhotoNote at="lamp" text="Lights out?"/>
+      <span><Moon size={18} aria-hidden="true"/>11:00 PM</span>
+    </div>
     <div className="bedtime">
       <article>
-        <h3>Tara Home</h3>
-        <p>Lights off around 11 p.m., <strong>12 times in 10 days.</strong> Tara found that pattern locally and proposed a routine for our approval.</p>
+        <h3><Home className="phone-only" aria-hidden="true"/>Tara Home</h3>
+        <p className="wide-copy">Lights off around 11 p.m., <strong>12 times in 10 days.</strong> Tara found that pattern locally and proposed a routine for our approval.</p>
+        <p className="phone-only">Learns your bedtime locally. Asks before automating.</p>
         <a className="line-link" href="#tour">See the app <ArrowRight/></a>
       </article>
       <div>
-        <article><h3>Amazon Alexa</h3>
-          <p>Use a Routine or let <a href="https://developer.amazon.com/en-US/blogs/alexa/device-makers/2020/12/Enable-Alexa-to-Proactively-Act-on-Hunches">Alexa Hunches</a> suggest switching off lights.</p>
+        <article><h3><Lightbulb className="phone-only" aria-hidden="true"/>Amazon Alexa</h3>
+          <p><span className="wide-copy">Use a Routine or let </span><span className="phone-only">Routines or </span><a href="https://developer.amazon.com/en-US/blogs/alexa/device-makers/2020/12/Enable-Alexa-to-Proactively-Act-on-Hunches">Alexa Hunches</a><span className="wide-copy"> suggest switching off lights.</span></p>
         </article>
-        <article><h3>Google Home</h3>
-          <p>Schedule bedtime in the <a href="https://support.google.com/googlehome/answer/17073749">automation editor</a> or describe it with eligible Premium plans.</p>
+        <article><h3><Clock className="phone-only" aria-hidden="true"/>Google Home</h3>
+          <p><span className="wide-copy">Schedule bedtime in the </span><span className="phone-only">Schedules in the </span><a href="https://support.google.com/googlehome/answer/17073749">automation editor</a><span className="wide-copy"> or describe it with eligible Premium plans.</span></p>
         </article>
       </div>
     </div>
-    <a className="line-link" href="/compare/">Compare all four alternatives <ArrowRight/></a>
+    <a className="line-link" href="/compare/"><span className="wide-copy">Compare all four alternatives</span><span className="phone-only">Compare alternatives</span> <ArrowRight/></a>
   </section>
 }
 
 const connections = [
-  {name:'Robotic lawn mowers',image:'mower-800',integration:'husqvarna_automower',detail:'Cutting, charging or docked?'},
-  {name:'Solar & home batteries',image:'solar-800',integration:'powerwall',detail:'Track production and charge.'},
-  {name:'Security cameras',image:'outside-640',integration:'reolink',detail:'See who’s on the porch.'}
-];
+  {name:'Robotic lawn mowers',image:'mower-800',integration:'husqvarna_automower',detail:'Cutting, charging or docked?',at:'mower',note:'Mowing'},
+  {name:'Solar & home batteries',image:'solar-800',integration:'powerwall',detail:'Track production and charge.',at:'solar',note:'Power from the sun'},
+  {name:'Security cameras',image:'outside-640',integration:'reolink',detail:'See who’s on the porch.',at:'camera',note:'Porch cam'}
+] as const;
 function Compatibility(){
   return <section className="home-band existing" id="compatibility" aria-labelledby="existing-title">
     <div>
       <span className="home-label">Already have a smart home?</span>
       <h2 id="existing-title">Keep <em>what works.</em></h2>
-      <p>Tell us what you own. We’ll check each model for compatibility with Home Assistant before you order.</p>
+      <p className="wide-copy">Tell us what you own. We’ll check each model for compatibility with Home Assistant before you order.</p>
+      <p className="phone-only">We check your devices before you order.</p>
       <a className="line-link" href="/configurator/">Plan around my devices <ArrowRight/></a>
     </div>
     <div className="compat-groups">
-      <details><summary>Built-in systems <Plus/></summary><dl>
+      <details><summary><Cable className="phone-only" aria-hidden="true"/>Built-in systems <Plus/></summary><dl>
         <dt>Lutron and Control4</dt>
         <dd>Supported <a href="https://www.home-assistant.io/integrations/lutron/">Lutron RadioRA 2</a> controls can use your repeater. For <a href="https://www.home-assistant.io/integrations/control4/">Control4</a>, we check the local controller and OS version.</dd>
       </dl></details>
-      <details><summary>Lights and wireless sensors <Plus/></summary><dl>
+      <details><summary><Wifi className="phone-only" aria-hidden="true"/>Lights and wireless sensors <Plus/></summary><dl>
         <dt>Hubs and radios</dt>
         <dd>Keep your <a href="https://www.home-assistant.io/integrations/hue/">Philips Hue</a> Bridge. Compatible <a href="/guides/matter-thread-zigbee-zwave-homeowner-guide/">Zigbee and Z-Wave</a> devices may need a radio or fresh pairing.</dd>
       </dl></details>
-      <details><summary>Alexa, Google Home and Apple Home <Plus/></summary><dl>
+      <details><summary><Mic className="phone-only" aria-hidden="true"/>Alexa, Google Home and Apple Home <Plus/></summary><dl>
         <dt>Sharing devices</dt>
         <dd>Use supported <a href="https://www.home-assistant.io/integrations/matter/">Matter devices</a> with Tara and your existing app. Other models depend on the manufacturer’s integration.</dd>
       </dl></details>
     </div>
     <div className="connected-now" id="connections">
       <h3>What else can I connect?</h3>
-      <p>Available today on compatible models.</p>
-      <div className="device-grid">{connections.map(({name,image,integration,detail})=>
+      <p className="wide-copy">Available today on compatible models.</p>
+      <div className="device-grid">{connections.map(({name,image,integration,detail,at,note})=>
         <a key={integration} className="device" href={'https://www.home-assistant.io/integrations/'+integration+'/'}>
-          <div><img src={photography+image+'.webp'} loading="lazy" width="800" height="450" alt=""/></div>
+          <div><img src={photography+image+'.webp'} loading="lazy" width="800" height="450" alt=""/><PhotoNote at={at} text={note}/></div>
           <h4>{name}<ArrowUpRight aria-hidden="true"/></h4>
-          <p>{detail}</p>
+          <p className="wide-copy">{detail}</p>
         </a>
       )}</div>
       <ul className="connect-extras" aria-label="More compatible devices">
         {([
-          [Bot,'Robot vacuums'],[Tv,'Smart TVs'],[Speaker,'Speakers'],[Blinds,'Motorized blinds'],[LockKeyhole,'Smart locks'],
-          [Droplets,'Humidifiers'],[Plug,'Smart plugs'],[Fan,'Ceiling fans'],[Warehouse,'Garage doors'],[AirVent,'Air conditioners']
-        ] as const).map(([Icon,label])=><li key={label}><Icon aria-hidden="true"/>{label}</li>)}
+          [Bot,'Robot vacuums','Vacuums'],[Tv,'Smart TVs','TVs'],[Speaker,'Speakers','Speakers'],[Blinds,'Motorized blinds','Blinds'],[LockKeyhole,'Smart locks','Locks'],
+          [Droplets,'Humidifiers','Humidity'],[Plug,'Smart plugs','Plugs'],[Fan,'Ceiling fans','Fans'],[Warehouse,'Garage doors','Garage'],[AirVent,'Air conditioners','AC']
+        ] as const).map(([Icon,label,short])=><li key={label}><Icon aria-hidden="true"/><span className="wide-copy">{label}</span><span className="phone-only">{short}</span></li>)}
       </ul>
       <a href="https://www.home-assistant.io/integrations/" className="line-link">See more compatible devices <ArrowUpRight/></a>
     </div>
-    <p className="fine">Some devices need internet or a vendor account. We check power, HVAC and camera wiring separately.</p>
+    <p className="fine wide-copy">Some devices need internet or a vendor account. We check power, HVAC and camera wiring separately.</p>
+    <p className="fine phone-only">Some devices need internet or a vendor account.</p>
   </section>
 }
 
@@ -219,17 +238,17 @@ const futureRooms = {
   guest:   {label:'Guest room', x:268, y:222}
 };
 const futureRoutines = [
-  {label:'Guests', trigger:CalendarDays, device:Thermometer,
+  {label:'Guests', trigger:CalendarDays, device:Thermometer, brief:['Guests at 6','Warm room','Bring towels'],
     event:'On your calendar: guests at 6 p.m.',
     action:'With your OK, Tara warms the guest room to 70°F.',
     task:'Tara sends your robot with fresh towels at 5:45.',
     item:'Fresh towels', from:futureRooms.linen, to:futureRooms.guest},
-  {label:'Laundry', trigger:WashingMachine, device:Lightbulb,
+  {label:'Laundry', trigger:WashingMachine, device:Lightbulb, brief:['Dryer stops','Light hall','Move laundry'],
     event:'The dryer finishes after dark.',
     action:'Tara lights the hall for your robot.',
     task:'Once the basket reaches your bedroom, Tara turns the lights off.',
     item:'Laundry basket', from:futureRooms.laundry, to:futureRooms.bed},
-  {label:'Movie night', trigger:Mic, device:Tv,
+  {label:'Movie night', trigger:Mic, device:Tv, brief:['Say “movie night”','TV on','Bring blanket'],
     event:'You say, “Tara, it’s movie night.”',
     action:'Tara closes the blinds and turns on the TV.',
     task:'Tara dims the lights once your robot delivers a blanket.',
@@ -243,19 +262,19 @@ function FutureHome(){
   const path=`M${from.x} ${from.y} V158 H${to.x} V${to.y}`;
   return <section className="home-band future-home" id="future" aria-labelledby="future-title">
     <div className="future-story">
-      <span className="home-label">The next ten years · Future concept</span>
-      <h2 id="future-title">Your home and robot, <em>orchestrated by Tara.</em></h2>
+      <span className="home-label"><span className="wide-copy">The next ten years · Future concept</span><span className="phone-only">Future concept</span></span>
+      <h2 id="future-title"><span className="wide-copy">Your home and robot, <em>orchestrated by Tara.</em></span><span className="phone-only">Tara <em>and your robot.</em></span></h2>
       <div className="future-picks" role="group" aria-label="Future routines">
         {futureRoutines.map(option=><button key={option.label} type="button"
           aria-pressed={option===routine} aria-controls="future-steps future-scene"
           onClick={()=>{selectRoutine(option);showRoute(true)}}>{option.label}</button>)}
       </div>
       <div id="future-steps" aria-live="polite" aria-atomic="true">
-        {futureRoutines.map(({label,trigger:Trigger,device:Device,event,action,task})=>
+        {futureRoutines.map(({label,trigger:Trigger,device:Device,event,action,task,brief})=>
           <ol key={label} aria-hidden={label!==routine.label}>
-            <li><Trigger aria-hidden="true"/>{event}</li>
-            <li><Device aria-hidden="true"/>{action}</li>
-            <li><Bot aria-hidden="true"/>{task}</li>
+            <li><Trigger aria-hidden="true"/><span className="wide-copy">{event}</span><span className="phone-only">{brief[0]}</span></li>
+            <li><Device aria-hidden="true"/><span className="wide-copy">{action}</span><span className="phone-only">{brief[1]}</span></li>
+            <li><Bot aria-hidden="true"/><span className="wide-copy">{task}</span><span className="phone-only">{brief[2]}</span></li>
           </ol>)}
       </div>
       <button type="button" className="home-cta lime" aria-controls="future-scene" onClick={()=>showRoute(!route)}>
@@ -285,7 +304,7 @@ function FutureHome(){
       <figcaption aria-live="polite">{route?`${item}: ${from.label.toLowerCase()} to ${to.label.toLowerCase()}`:
         <><span>1X NEO</span><span>Figure 03</span><span>Tesla Optimus</span></>}</figcaption>
     </figure>
-    <p className="concept-note">Today, Tara can start or dock compatible robot vacuums. It doesn’t connect to these humanoids yet.</p>
+    <p className="concept-note"><span className="wide-copy">Today, Tara can start or dock compatible robot vacuums. It</span><span className="phone-only">Tara</span> doesn’t connect to these humanoids yet.</p>
   </section>
 }
 
@@ -303,36 +322,39 @@ const agents = [
   [Wrench,'Routine maintenance','Checks that automations still work.']
 ] as const;
 const packages = [
-  {key:'ai', title:'AI Kit', price:'$4,999', icon:Server,
+  {key:'ai', title:'AI Kit', price:'$4,999', icon:Server, photo:products+'tara-local-pc-hub-server-480.webp',
     items:['All the devices above, configured for your home','Local server with 16 GB RAM and 256 GB storage','Room labels and a setup plan','Tara AI agents and voice routines']},
-  {key:'camera', title:'AI + Camera Kit', price:'$9,999', icon:Camera,
+  {key:'camera', title:'AI + Camera Kit', price:'$9,999', icon:Camera, photo:photography+'outside-640.webp',
     items:['Everything in the AI Kit','Exterior cameras planned for your property','Named coverage zones for entrances and yard','Local recording and retention plan']}
 ];
 function Pricing(){
+  const features=(items:string[])=><ul>{items.map(t=><li key={t}><Check/>{t}</li>)}</ul>;
   return <section id="pricing" className="home-band pricing">
     <div className="home-heading"><div><span className="home-label">Kits & pricing</span><h2>Two kits. <em>One price each.</em></h2></div>
       <p>No monthly fee for core routines.</p></div>
-    <nav className="kit-jumps" aria-label="Compare kit prices">
-      {packages.map(({key,title,price})=><a key={key} href={key==='camera'?'#camera-kit':'#kit'}>
-        <span>{title}</span><strong>{price}</strong><ArrowDown size={17} aria-hidden="true"/>
-      </a>)}
-    </nav>
     <div className="kit-contents" id="devices">
       <h3>Included in both kits</h3>
       <ul>{included.map(([Icon,label])=><li key={label}><Icon aria-hidden="true"/>{label}</li>)}</ul>
     </div>
     <div className="kit-options">
-    {packages.map(({key,title,price,icon:Icon,items})=><article key={key} id={key==='camera'?'camera-kit':'kit'}>
+    {packages.map(({key,title,price,icon:Icon,items,photo})=><article key={key} id={key==='camera'?'camera-kit':'kit'}>
+      <img className="phone-only" src={photo} width="480" height="360" loading="lazy" alt=""/>
       <Icon size={30}/><h3>{title}</h3>
       <div className="cost">{price} <span>USD</span></div>
-      <ul>{items.map(t=><li key={t}><Check/>{t}</li>)}</ul>
-      <a className={'home-cta '+(key==='camera'?'lime':'')} href={'/configurator/?kit='+key}>Plan my {title} <ArrowRight/></a>
+      {features(items)}
+      <a className={'home-cta '+(key==='camera'?'lime':'')} href={'/configurator/?kit='+key} aria-label={'Plan my '+title}>
+        <span className="wide-copy">Plan my {title}</span><span className="phone-only">Plan kit</span><ArrowRight/>
+      </a>
     </article>)}</div>
-    <p className="fine">We confirm quantities and compatibility before you order. Extra equipment and professional installation are quoted separately. <a href="/camera-kit/">Explore camera coverage</a></p>
+    <details className="phone-only kit-more kit-specs">
+      <summary>Compare kit details <Plus/></summary>
+      {packages.map(({key,title,items})=><div key={key}><strong>{title}</strong>{features(items)}</div>)}
+    </details>
+    <p className="fine"><span className="wide-copy">We confirm quantities and compatibility before you order. Extra equipment and professional installation are quoted separately.</span><span className="phone-only">Installation and extra devices cost more.</span> <a href="/camera-kit/">Explore camera coverage</a></p>
     <section className="kit-agents" id="agents" aria-labelledby="agents-title">
       <h3 id="agents-title">Tara AI agents</h3>
       <ul>{agents.map(([Icon,title,detail])=><li key={title}>
-        <Icon aria-hidden="true"/><div><strong>{title}</strong><span>{detail}</span></div>
+        <Icon aria-hidden="true"/><div><strong>{title}</strong><span className="wide-copy">{detail}</span></div>
       </li>)}</ul>
     </section>
     <details id="layer" className="kit-more">
