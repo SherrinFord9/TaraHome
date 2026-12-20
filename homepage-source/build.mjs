@@ -1,4 +1,5 @@
 import {build} from 'esbuild';
+import {createHash} from 'node:crypto';
 import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -24,5 +25,6 @@ const year = new Date().getUTCFullYear();
 const html = renderHome(year);
 const target = resolve(site, 'index.html');
 const source = await readFile(target, 'utf8');
-await writeFile(target, updateHomepage(source, html, entry, year));
+const cssVersion = createHash('sha256').update(await readFile(resolve(site, 'assets/tara-home.css'))).digest('hex').slice(0, 12);
+await writeFile(target, updateHomepage(source, html, entry, year, cssVersion));
 console.log(`Homepage generated: ${entry}; ${Buffer.byteLength(html)} bytes of static HTML. Other pages untouched.`);

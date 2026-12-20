@@ -42,58 +42,62 @@ export function HomeWalk({children,showScreen}:{children:ReactNode;showScreen:(i
     const find=(name:string)=>view.querySelector<HTMLElement>('.'+name)!;
     const approach=find('approach'),porchCam=find('porch'),room=find('room');
     const speaker=find('sound'),pc=find('brain'),tablet=find('walk-tablet'),mobile=find('walk-phone');
-    const captions=Array.from(view.querySelectorAll<HTMLElement>('[data-caption]'));
-    const progress=view.querySelector<HTMLElement>('.walk-progress')!;
-    let frame=0, previous=-1;
-    function paint(){
-      frame=0;
-      const travel=root.offsetHeight-view.offsetHeight;
-      // Short screens and reduced motion use the same stops as a manual gallery.
-      const p=travel>1?clamp(view.offsetTop/travel)*last:manual.current;
+    const progress=find('walk-progress');
+    const lit=room.lastElementChild as HTMLElement, music=mobile.lastElementChild as HTMLElement;
+    let frame=0, previous=-1, start=0, travel=0, tick=0;
+    function paint(p:number){
       if(p===previous)return;
+      const stop=Math.round(p);
+      if(stop!==Math.round(previous))setActive(stop);
       previous=p;
-      setActive(Math.round(p));
       progress.style.transform='scaleX('+p/last+')';
-      const porch=blend(p,.14,.86),inside=blend(p,1.22,1.93);
-      const screen=blend(p,2.35,3),audio=blend(p,3.21,3.94),server=blend(p,4.24,4.92);
-      // Keep the camera moving between stops. The same living room stays in
-      // place while the light, tablet and phone move on separate planes.
-      function layer(el:HTMLElement,alpha:number,transform:string){
-        el.style.visibility=alpha===0?'hidden':'visible';
-        el.style.opacity=String(alpha);
-        el.style.transform=transform;
-      }
-      // Reveal the camera from the front door, then pass through the lens.
-      // The full-frame image behind each iris prevents double exposure.
-      layer(approach,porch<1?1:0,'scale('+(1+.94*porch)+')');
-      layer(porchCam,porch>0&&inside<1?1:0,'scale('+(1.16-.16*porch+.61*inside)+')');
-      porchCam.style.clipPath='circle('+porch*105+'% at 70% 46%)';
-      layer(room,inside>0&&audio<1?1:0,'scale('+(1.20-.2*inside+.05*screen)+')');
-      room.style.clipPath='circle('+inside*115+'% at var(--lens))';
-      room.style.setProperty('--lit',String(blend(p,1.67,1.98)));
+      const porch=blend(p,.04,.98),inside=blend(p,1.05,1.98);
+      const screen=blend(p,2.1,2.96),audio=blend(p,3.12,3.98),server=blend(p,4.08,4.98);
+      // Scroll controls movement. CSS finishes the dissolve even if scrolling
+      // stops exactly at a boundary between two photos.
+      approach.style.transform='scale('+(1+.37*porch)+')';
+      porchCam.style.transform='scale('+(1.14-.14*porch+.24*inside)+')';
+      room.style.transform='scale('+(1.14-.14*inside+.05*screen)+')';
+      lit.style.opacity=String(blend(p,1.67,1.98));
       room.style.setProperty('--dim',String(screen));
-      layer(speaker,server<1&&audio>0?1:0,'scale('+(1.25-.25*audio+.22*server)+')');
-      speaker.style.clipPath='inset(0 0 0 '+100*(1-audio)+'%)';
-      layer(pc,server>0?1:0,'translateY('+100*(1-server)+'%)');
-      // Slide the speaker shelf out as the server shelf rises underneath.
-      speaker.style.translate='0 '+(-server*100)+'%';
+      speaker.style.transform='scale('+(1.15-.15*audio+.16*server)+')';
+      pc.style.transform='scale('+(1.15-.15*server)+')';
       const drop=blend(p,3.13,3.64);
-      layer(tablet,screen*(1-drop**3),'translate('+(-15*drop)+'%,'+((1-screen)*93+drop*168)+'%) rotate('+(-7+7*screen-6*drop)+'deg) scale('+(.74+.26*screen)+')');
-      const phone=blend(p,2.59,3.06);
-      layer(mobile,phone*(1-blend(p,4.16,4.56)),'translate('+((1-phone)*112-12*audio)+'%,'+((1-phone)*42-143*server)+'%) rotate('+(9-6*phone-3*audio)+'deg) scale('+(.79+.21*audio)+')');
-      mobile.style.setProperty('--music',String(audio));
-      captions.forEach((caption,i)=>{
-        const d=p-i;
-        caption.style.opacity=String(1-blend(Math.abs(d),.27,.5));
-        caption.style.transform='translateY('+(-Math.sign(d)*blend(Math.abs(d),.12,.5)*55)+'px)';
-      });
+      tablet.style.transform='translate('+(-6*drop)+'%,'+((1-screen)*22+drop*12)+'%) rotate('+(-7+7*screen-4*drop)+'deg) scale('+(.74+.26*screen-.13*drop)+')';
+      const phone=blend(p,2.35,3);
+      mobile.style.transform='translate('+((1-phone)*11-12*audio)+'%,'+((1-phone)*12-15*server)+'%) rotate('+(9-6*phone-3*audio)+'deg) scale('+(.79+.21*audio)+')';
+      music.style.transform='translateX('+(1-audio)*100+'%)';
     }
-    function request(){if(!frame)frame=requestAnimationFrame(paint)}
-    const size=new ResizeObserver(request);
+    function update(now:number){
+      frame=0;
+      if(travel<=1){paint(manual.current);return}
+      const target=clamp((window.scrollY-start)/travel)*last;
+      const delta=target-previous;
+      // Ease small wheel steps, never intercept scrolling or trail an anchor jump.
+      const dt=tick?Math.min(50,now-tick):16;
+      if(previous<0 || target===0 || target===last || Math.abs(delta)>.65 || Math.abs(delta)<.002){
+        paint(target);
+        tick=0;
+        return;
+      }
+      tick=now;
+      paint(previous+delta*(1-Math.exp(-dt/38)));
+      request();
+    }
+    function request(){
+      if(frame || (previous===last && window.scrollY>=start+travel && travel>1))return;
+      frame=requestAnimationFrame(update);
+    }
+    function measure(){
+      travel=root.offsetHeight-view.offsetHeight;
+      start=window.scrollY+root.getBoundingClientRect().top-(parseFloat(getComputedStyle(view).top)||0);
+      request();
+    }
+    const size=new ResizeObserver(measure);
     size.observe(root);size.observe(view);
     window.addEventListener('scroll',request,{passive:true});
-    repaint.current=paint;
-    paint();
+    repaint.current=()=>paint(manual.current);
+    measure();
     return ()=>{
       size.disconnect();
       cancelAnimationFrame(frame);
@@ -164,7 +168,7 @@ export function HomeWalk({children,showScreen}:{children:ReactNode;showScreen:(i
         </div>
         <div data-layer="" className="walk-image room" aria-hidden="true">
           <img src={real+'evening-off-1800.webp'} alt="" fetchPriority="low"/>
-          <img src={real+'evening-1800.webp'} alt="" fetchPriority="low"/>
+          <img src={real+'evening-1800.webp'} srcSet={real+'evening-900.webp 900w, '+real+'evening-1800.webp 1800w'} sizes="100vw" alt="" fetchPriority="low"/>
         </div>
         <div data-layer="" className="walk-image sound" aria-hidden="true">
           <img src={real+'speaker-1000.webp'} alt="" fetchPriority="low"/>

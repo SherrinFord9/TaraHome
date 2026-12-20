@@ -122,6 +122,26 @@ try {
     assert.equal(await walk.locator('.walk-play').isVisible(),!manual);
     if(!manual) await click('.walk-play');
     assert.equal(await walk.evaluate(el=>el.offsetHeight===el.firstElementChild.offsetHeight),manual);
+    if(!manual){
+      // Real users can release the wheel on either side of a transition.
+      for(const position of [.48,1.52,2.52,3.48,4.55]){
+        await walk.evaluate((el,i)=>{
+          const stage=el.firstElementChild;
+          window.scrollTo(0,el.offsetTop-parseFloat(getComputedStyle(stage).top)+(el.offsetHeight-stage.offsetHeight)*i/5);
+        },position);
+        await page.waitForFunction(i=>document.querySelector('.walk-stage').dataset.stop===String(Math.round(i)),position);
+        await page.waitForTimeout(320);
+        const state=await walk.evaluate(el=>{
+          const caption=el.querySelector('[data-caption][aria-hidden=false]');
+          const visible=selector=>[...el.querySelectorAll(selector)].filter(n=>getComputedStyle(n).visibility==='visible');
+          const gap=visible('.walk-phone,.walk-tablet').map(n=>caption.getBoundingClientRect().top - n.getBoundingClientRect().bottom);
+          return {photos:visible('.walk-image').length,opacity:getComputedStyle(caption).opacity,gap};
+        });
+        assert.equal(state.photos,1);
+        assert.equal(state.opacity,'1');
+        if(width<=730) assert(state.gap.every(g=>g>=0),JSON.stringify({width,position,state}));
+      }
+    }
     for(const index of [1,2,3,4,5,0]){
       if(manual||index===3||index===0) await stops.nth(index).click();
       else await walk.evaluate((el,i)=>{

@@ -46,7 +46,7 @@ selected time never waits for another image. The noon frame is the original
 solar-800 photograph; the other two are generated lighting variations.
 No equipment, locations, cameras or room layouts are read from real homes.
 
-The private redesign is not live. Do not run the obsolete full-site generator.
+The redesign is live. Do not run the obsolete full-site generator.
 Keep the two package links in sync with configurator-source/app/components/home-plan.ts.
 
 The homepage dialog loads the 93.5-second 1080p tour only on demand. The
