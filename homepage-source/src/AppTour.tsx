@@ -219,7 +219,11 @@ function Screens({selected,select}:Selection){
       const panel=home.current;
       if(!panel)return;
       const list=panel.querySelector('.demo-checks')!;
-      panel.scrollTop+=list.getBoundingClientRect().top-panel.getBoundingClientRect().top-48;
+      if(panel.scrollHeight>panel.clientHeight){
+        panel.scrollTop+=list.getBoundingClientRect().top-panel.getBoundingClientRect().top-48;
+      }else{
+        list.scrollIntoView({block:'nearest'});
+      }
       list.querySelector('ul')?.focus({preventScroll:true});
     });
   }

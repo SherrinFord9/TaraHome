@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {
-  ArrowRight, ArrowUpRight, Check, Plus, X,
+  ArrowRight, ArrowUpRight, ArrowDown, Check, Plus, X,
   Play, Lightbulb, DoorOpen, ShieldCheck,
   BellRing, Server, Camera, RotateCcw, PackageOpen, PanelsTopLeft, Smartphone,
   Thermometer, ScanLine, AppWindow, Activity, Radio, Mic, Cpu, ScanEye, Wrench,
@@ -312,6 +312,11 @@ function Pricing(){
   return <section id="pricing" className="home-band pricing">
     <div className="home-heading"><div><span className="home-label">Kits & pricing</span><h2>Two kits. <em>One price each.</em></h2></div>
       <p>No monthly fee for core routines.</p></div>
+    <nav className="kit-jumps" aria-label="Compare kit prices">
+      {packages.map(({key,title,price})=><a key={key} href={key==='camera'?'#camera-kit':'#kit'}>
+        <span>{title}</span><strong>{price}</strong><ArrowDown size={17} aria-hidden="true"/>
+      </a>)}
+    </nav>
     <div className="kit-contents" id="devices">
       <h3>Included in both kits</h3>
       <ul>{included.map(([Icon,label])=><li key={label}><Icon aria-hidden="true"/>{label}</li>)}</ul>

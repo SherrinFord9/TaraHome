@@ -30,6 +30,7 @@ export function HomeWalk({children,showScreen}:{children:ReactNode;showScreen:(i
   const track=useRef<HTMLElement>(null);
   const stage=useRef<HTMLDivElement>(null);
   const manual=useRef(0);
+  const swipe=useRef<{x:number;y:number;stop:number}|null>(null);
   const repaint=useRef<()=>void>(()=>{});
   const [active,setActive]=useState(0);
   const [preset,setPreset]=useState(0);
@@ -158,17 +159,37 @@ export function HomeWalk({children,showScreen}:{children:ReactNode;showScreen:(i
   const toggleLabel=active===last?'Replay tour':paused?'Resume automatic tour':'Pause automatic tour';
   return <section className="walk-track" id="top" ref={track} aria-label="Tara Home tour">
     <div className="walk-stage" ref={stage} data-stop={active}>
-      <div className="home-hero">
+      <div className="home-hero"
+        onTouchStart={e=>{
+          const finger=e.touches[0];
+          swipe.current=e.touches.length===1 && !(e.target as Element).closest('button,a,dialog')
+            ? {x:finger.clientX,y:finger.clientY,stop:active} : null;
+        }}
+        onTouchCancel={()=>{swipe.current=null}}
+        onTouchEnd={e=>{
+          const start=swipe.current;
+          swipe.current=null;
+          if(!start || start.stop!==active || e.touches.length)return;
+          const dx=e.changedTouches[0].clientX-start.x;
+          const dy=e.changedTouches[0].clientY-start.y;
+          if(Math.abs(dx)<55 || Math.abs(dx)<2*Math.abs(dy))return;
+          const next=active-Math.sign(dx);
+          if(next>=0 && next<=last)jump(next);
+        }}>
         <div data-layer="" className="walk-image approach">
-          <img className={'home-photo '+scene.image} key={preset} src={real+scene.image+'-1800.webp'}
-            srcSet={real+scene.image+'-900.webp 900w, '+real+scene.image+'-1800.webp 1800w'} sizes="100vw" alt={scene.alt} fetchPriority="high"/>
+          <picture key={preset}>
+            <source media="(max-width:730px) and (orientation:portrait)" srcSet={real+scene.image+'-900.webp'}/>
+            <img className={'home-photo '+scene.image} src={real+scene.image+'-1800.webp'}
+              srcSet={real+scene.image+'-900.webp 900w, '+real+scene.image+'-1800.webp 1800w'} sizes="100vw" alt={scene.alt} fetchPriority="high"/>
+          </picture>
         </div>
         <div data-layer="" className="walk-image porch" aria-hidden="true">
           <img src={real+'outside-1000.webp'} alt="" fetchPriority="low"/>
         </div>
         <div data-layer="" className="walk-image room" aria-hidden="true">
+          {/* Both exposures must have the same crop as the lamp fades on. */}
           <img src={real+'evening-off-1800.webp'} alt="" fetchPriority="low"/>
-          <img src={real+'evening-1800.webp'} srcSet={real+'evening-900.webp 900w, '+real+'evening-1800.webp 1800w'} sizes="100vw" alt="" fetchPriority="low"/>
+          <img src={real+'evening-1800.webp'} alt="" fetchPriority="low"/>
         </div>
         <div data-layer="" className="walk-image sound" aria-hidden="true">
           <img src={real+'speaker-1000.webp'} alt="" fetchPriority="low"/>
