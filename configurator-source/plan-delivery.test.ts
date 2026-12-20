@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {deliverPlan, isProduction, preparePlanRequest, planRequestCopy, PlanDeliveryError} from './app/components/plan-delivery.ts';
+import {deliverPlan, emailDraft, isProduction, preparePlanRequest, planRequestCopy, PlanDeliveryError} from './app/components/plan-delivery.ts';
 
 const request = preparePlanRequest({email: 'delivery-qa@example.com', message: 'Private test plan', _gotcha: ''});
 
@@ -18,9 +18,9 @@ test('unchanged retries share a reference; changed requests receive a new refere
   assert.match(request.reference, /^TARA-[A-F0-9]{16}$/);
 });
 
-test('sends original fields plus reference, timestamp, and an actual honeypot value', async () => {
+test('sends structured details with stable reference and an origin referrer for domain checks', async () => {
   let calls = 0;
-  const prepared = preparePlanRequest({...request.payload, _gotcha: 'filled'});
+  const prepared = request;
   await deliverPlan(prepared, {fetchImpl: async (url, init) => {
     calls++;
     assert.equal(url, 'https://formspree.io/f/mqelrgbl');
@@ -29,10 +29,39 @@ test('sends original fields plus reference, timestamp, and an actual honeypot va
     assert.equal(data.get('requestReference'), prepared.reference);
     assert.equal(data.get('submittedAt'), prepared.submittedAt);
     assert.equal(data.get('email'), prepared.payload.email);
-    assert.equal(data.get('_gotcha'), 'filled');
+    assert.equal(data.get('_gotcha'), '');
+    assert.equal(init?.referrerPolicy, 'strict-origin-when-cross-origin');
     return Response.json({ok: true});
   }});
   assert.equal(calls, 1);
+});
+
+test('no false success for the honeypot, provider blocks or explicit spam results', async () => {
+  const blocked = (e: unknown) => e instanceof PlanDeliveryError && e.reason === 'blocked';
+  let calls = 0;
+  await assert.rejects(deliverPlan(preparePlanRequest({...request.payload, _gotcha: 'filled'}), {
+    fetchImpl: async () => { calls++; return Response.json({ok: true}); },
+  }), blocked);
+  assert.equal(calls, 0);
+  for (const data of [{ok: true, spam: true}, {ok: true, errors: [{code: 'BLOCKED'}]}, {blocked: true}]) {
+    await assert.rejects(deliverPlan(request, {fetchImpl: async () => Response.json(data)}), blocked);
+  }
+});
+
+test('direct mail keeps the reference and scope, never embeds a map, and bounds long drafts', () => {
+  const plan = preparePlanRequest({...request.payload, message: 'Price & help? #test', rooms: 6});
+  const draft = emailDraft(plan);
+  const url = new URL(draft.href);
+  assert.equal(url.pathname, 'hello@tarahome.ai');
+  assert(url.searchParams.get('subject')?.includes(plan.reference));
+  assert(url.searchParams.get('body')?.includes('Price & help? #test'));
+  assert(url.searchParams.get('body')?.includes('Rooms: 6'));
+  assert(!draft.attachCopy);
+  for (const extra of [{message: 'oversized'.repeat(400)}, {placementPlan: 'private-map'}]) {
+    const result = emailDraft(preparePlanRequest({...request.payload, ...extra}));
+    assert(result.attachCopy && result.href.length <= 1800);
+    assert(!result.href.includes('private-map'));
+  }
 });
 
 test('accepts the documented id/data response without treating it as email delivery', async () => {

@@ -42,7 +42,7 @@ import {trackEvent} from './analytics';
 import {applyMapCounts, clamp, coreGoals, editCount, inferEdits, kitFromQuery, kits, readPlanLink, selectKit,
   summarize, withRecommendation, resetCounts, defaultDoorSensors, defaultCameraZones,
   type CameraCoverage, type GoalId, type HomeType, type Kit, type ScopeDraft, type ScopeKey} from './home-plan';
-import {isProduction, deliverPlan, preparePlanRequest, planRequestCopy, PlanDeliveryError, type PlanRequest, type DeliveryFailure} from './plan-delivery';
+import {isProduction, deliverPlan, emailDraft, preparePlanRequest, planRequestCopy, PlanDeliveryError, type PlanRequest, type DeliveryFailure} from './plan-delivery';
 import {emptyPlacement, readPlacement, placementCounts, placementSubmission, type PlacementPlan} from './placement-plan';
 import type PlacementPlanner from './PlacementPlanner';
 import '../../styles/configurator.css';
@@ -338,7 +338,7 @@ export function ConfiguratorPage({planHash = ''}: {planHash?: string}) {
   const [step, setStep] = useState<StepId>(storedPlan?.step || 'home');
   const [furthestStep, setFurthestStep] = useState(storedPlan?.furthestStep || 0);
   const [contact, setContact] = useState<ContactInput>(initialContact);
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'submitting' | 'success' | 'preview' | 'error'>('idle');
+  const [submitStatus, setSubmitStatus] = useState<'idle' | 'submitting' | 'success' | 'preview' | 'email' | 'error'>('idle');
   const [deliveryFailure, setDeliveryFailure] = useState<DeliveryFailure>('network');
   const [requestRecord, setRequestRecord] = useState<PlanRequest>();
   const [providerSubmissionId, setProviderSubmissionId] = useState<string>();
@@ -604,28 +604,17 @@ export function ConfiguratorPage({planHash = ''}: {planHash?: string}) {
       setSubmitStatus('preview');
       return;
     }
-    submittingRef.current = true;
-    setSubmitStatus('submitting');
-    trackDelivery('configurator_submit_started', {
-      category: 'configurator',
-      packagePath: plan.packageName,
-      plannedDevices: plan.plannedDevices,
-      planningEstimate: plan.estimatedPrice,
-    });
-
     const homeLabel = draft.homeType ? homeTypeLabels[draft.homeType] : 'Unknown home';
     const goals = [...plan.effectiveGoals.map(goal => goalLabels[goal]), ...(plan.cameraZones ? ['Exterior camera coverage'] : [])].join(', ');
     const payload: Record<string, string | number> = {
-      subject: `Tara home plan - ${contact.zipCode || 'location pending'}`,
-      name: contact.name,
-      email: contact.email,
-      _replyto: contact.email,
-      phone: contact.phone,
-      zipCode: contact.zipCode,
-      formType: 'Tara configurator v2',
+      subject: 'Tara Home: ' + plan.packageName + ' consultation',
+      name: contact.name.trim(),
+      email: contact.email.trim(),
+      ...(contact.phone.trim() && {phone: contact.phone.trim()}),
+      zipCode: contact.zipCode.trim(),
       _gotcha: String(new FormData(event.currentTarget).get('_gotcha') || ''),
-      homeownerMessage: contact.message,
-      message: `${plan.packageName} request for ${homeLabel}, ${draft.bedrooms} bedrooms, ${draft.levels} levels. ${plan.countsChanged ? `Base price: ${plan.price}. Device counts changed; confirm pricing.` : `Flat kit price: ${plan.price}.`} Custom or professional work requires review. Priorities: ${goals}. Planned scope: ${plan.plannedDevices} devices including ${draft.windows} window sensors, ${draft.exteriorDoors} door sensors, ${draft.smartLights} smart lights or zones, ${draft.thermostats} thermostats, ${draft.doorbells} doorbells, ${draft.presenceZones} presence zones, and ${plan.cameraZones} camera zones. Home notes: ${draft.notes || 'None provided.'} Homeowner message: ${contact.message || 'None provided.'}`,
+      message: contact.message.trim() || 'Please review my ' + plan.packageName + ' plan.',
+      ...(plan.countsChanged && {pricingReview: 'Device counts changed; confirm pricing.'}),
       homeType: homeLabel,
       goals,
       bedrooms: draft.bedrooms,
@@ -639,7 +628,7 @@ export function ConfiguratorPage({planHash = ''}: {planHash?: string}) {
       levels: draft.levels,
       cameraCoverage: draft.cameraCoverage,
       cameraZones: plan.cameraZones,
-      listingNotes: draft.notes,
+      ...(draft.notes.trim() && {listingNotes: draft.notes.trim()}),
       localServer: 1,
       plannedDevices: plan.plannedDevices,
       packagePath: plan.packageName,
@@ -650,6 +639,18 @@ export function ConfiguratorPage({planHash = ''}: {planHash?: string}) {
       const request = preparePlanRequest(payload, requestRef.current);
       requestRef.current = request;
       setRequestRecord(request);
+      if ((event.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'email') {
+        setSubmitStatus('email');
+        return;
+      }
+      submittingRef.current = true;
+      setSubmitStatus('submitting');
+      trackDelivery('configurator_submit_started', {
+        category: 'configurator',
+        packagePath: plan.packageName,
+        plannedDevices: plan.plannedDevices,
+        planningEstimate: plan.estimatedPrice,
+      });
       setProviderSubmissionId(undefined);
       const result = await deliverPlan(request);
       setProviderSubmissionId(result.providerSubmissionId);
@@ -683,12 +684,14 @@ export function ConfiguratorPage({planHash = ''}: {planHash?: string}) {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const requestActions = requestRecord && (
+  const mail = requestRecord && emailDraft(requestRecord);
+  const requestActions = requestRecord && mail && (
     <div className="tara-cfg-request-record" data-analytics-private>
       <p>Request reference: <strong>{requestRecord.reference}</strong></p>
+      {mail.attachCopy && <p>Download the request and attach it to your email to include the full plan.</p>}
       <div className="tara-cfg-request-actions">
         <button type="button" className="tara-cfg-button tara-cfg-button--quiet" onClick={downloadRequest}><Download aria-hidden="true" /> Download request</button>
-        <a className="tara-cfg-button tara-cfg-button--quiet" href={`mailto:hello@tarahome.ai?subject=${encodeURIComponent(`Home plan ${requestRecord.reference}`)}&body=${encodeURIComponent(`Please check my home-plan request ${requestRecord.reference}, submitted ${requestRecord.submittedAt}.\n\nName: ${requestRecord.payload.name}\nEmail: ${requestRecord.payload.email}\nPlan: ${requestRecord.payload.packagePath}\nPlanning estimate: ${requestRecord.payload.planningEstimate}`)}`}><Mail aria-hidden="true" /> Email Tara</a>
+        <a className="tara-cfg-button tara-cfg-button--quiet" href={mail.href}><Mail aria-hidden="true" /> Email Tara</a>
       </div>
     </div>
   );
@@ -886,7 +889,15 @@ export function ConfiguratorPage({planHash = ''}: {planHash?: string}) {
                     <Check aria-hidden="true" /><span>No checkout or commitment. Read the <a href="/privacy/">Privacy Policy</a>.</span>
                   </div>
                   {draft.placement.items.length > 0 && <p className="tara-cfg-placement-privacy">{preview ? 'Room names, dimensions and placements stay local in preview.' : 'Room names, dimensions and placements will be sent with this plan.'} Uploaded floor-plan images stay on this device.</p>}
-                  {submitStatus === 'error' && <>
+                  {submitStatus === 'email' && <>
+                    <p role="status">Nothing has been sent. Select Email Tara, then send your draft to hello@tarahome.ai from your mail app.</p>
+                    {requestActions}
+                  </>}
+                  {submitStatus === 'error' && deliveryFailure === 'blocked' && <>
+                    <p className="tara-cfg-error" role="alert">The form could not accept this request. Email your plan directly to hello@tarahome.ai instead.</p>
+                    {requestActions}
+                  </>}
+                  {submitStatus === 'error' && deliveryFailure !== 'blocked' && <>
                     <p className="tara-cfg-error" role="alert">{deliveryFailure === 'rate_limit' ? 'The form service is limiting requests. Please wait before trying again, or email Tara.' : 'We could not confirm receipt. Your plan is still here. The request may have reached us; keep the reference below when retrying or emailing Tara.'}</p>
                     {requestActions}
                   </>}
@@ -896,6 +907,7 @@ export function ConfiguratorPage({planHash = ''}: {planHash?: string}) {
                       {submitStatus === 'submitting' ? 'Sending plan' : preview ? 'Finish preview' : 'Send my plan'} {preview ? <Check aria-hidden="true" /> : <Send aria-hidden="true" />}
                     </button>
                   </div>
+                  {!preview && submitStatus === 'idle' && <button type="submit" value="email" className="tara-cfg-direct"><Mail aria-hidden="true" /> Use my email app instead</button>}
                 </form>
               </>
             )}
@@ -913,9 +925,9 @@ export function ConfiguratorPage({planHash = ''}: {planHash?: string}) {
             {step === 'contact' && submitStatus === 'success' && (
               <section className="tara-cfg-success" aria-live="polite">
                 <span><CheckCircle2 aria-hidden="true" /></span>
-                <p>Plan sent</p>
-                <h1 id="tara-configurator-heading" ref={headingRef} tabIndex={-1}>Request received.</h1>
-                <div>Your planning request was accepted. We will review the scope before following up. No payment has been taken.</div>
+                <p>Home plan</p>
+                <h1 id="tara-configurator-heading" ref={headingRef} tabIndex={-1}>Request submitted.</h1>
+                <div>The form service accepted your plan. This is not an order. If you don’t hear back, email hello@tarahome.ai with the reference below.</div>
                 {requestActions}
                 <a href="/" className="tara-cfg-button tara-cfg-button--primary">Return to Tara <ArrowRight aria-hidden="true" /></a>
               </section>

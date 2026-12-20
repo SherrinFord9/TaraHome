@@ -38,6 +38,14 @@ The mocked delivery unit tests cover malformed/HTML acknowledgements,
 provider errors, rate limits, timeout, network failure and private request copies.
 Submission acceptance is not email delivery or a paid order. The Formspree
 workflow recipient and spam inbox must be checked separately in the account.
+Check the form's domain restriction (if enabled, use tarahome.ai without www),
+notification recipient, blocklist and spam reason before changing filter settings.
+For a real delivery check, submit once from the canonical planner with a consenting
+person and working contact address. Match the TARA reference in the form inbox
+and the recipient mailbox. Do not rely on the automated browser test for this.
+The email alternative prepares a draft for the customer to send in their mail
+client without posting to Formspree. Maps and long requests require attaching
+the downloaded copy. Never include floor-plan images or personal details in analytics.
 The client does not automatically retry an ambiguous response. An unchanged
 in-page retry reuses its reference for manual reconciliation, not server-side
 idempotency. References and contact details are never sent to analytics.
